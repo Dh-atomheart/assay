@@ -1,0 +1,11 @@
+# Keep the published tarball free of local artifacts and private material.
+# `files` in package.json is the primary whitelist; these exclusions are
+# defence in depth, especially for run output inside included directories.
+study/
+test/
+.github/
+evals/.runs/
+*.tsbuildinfo
+*.tgz
+.env
+.env.*

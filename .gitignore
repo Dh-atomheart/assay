@@ -1,0 +1,33 @@
+# dependencies
+node_modules/
+
+# build output
+dist/
+*.tsbuildinfo
+
+# private design notes, research material, and drafts
+study/
+
+# assay runtime state
+.assay/sessions/
+.assay/tool-output/
+.assay/todos/
+.assay/notes/
+.assay/settings.local.json
+
+# eval runs (contain absolute paths and transcripts)
+evals/.runs/
+
+# local environment
+.env
+.env.*
+!.env.example
+
+# tooling / packaging
+coverage/
+*.tgz
+.idea/
+.vscode/
+
+*.log
+.DS_Store

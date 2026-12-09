@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Assay — 文档</title>
+<meta name="description" content="Assay：安装、模型提供商，以及这个终端编码 agent 的日常用法。" />
+<style>
+:root {
+  --bg: #fbfaf7;
+  --surface: #ffffff;
+  --ink: #1d1c1a;
+  --muted: #6b6862;
+  --line: #e4e0d8;
+  --accent: #b4530a;
+  --accent-soft: #f6e9dc;
+  --code-bg: #f4f1ea;
+  --sidebar: #f6f3ec;
+  --shadow: 0 1px 2px rgba(30, 25, 15, .06), 0 8px 24px rgba(30, 25, 15, .04);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #14130f;
+    --surface: #1a1915;
+    --ink: #ece7dc;
+    --muted: #9c958a;
+    --line: #2d2b24;
+    --accent: #e8a15c;
+    --accent-soft: #2a2016;
+    --code-bg: #211f19;
+    --sidebar: #171610;
+    --shadow: none;
+  }
+}
+html[data-theme="light"] { --bg:#fbfaf7; --surface:#fff; --ink:#1d1c1a; --muted:#6b6862; --line:#e4e0d8; --accent:#b4530a; --accent-soft:#f6e9dc; --code-bg:#f4f1ea; --sidebar:#f6f3ec; }
+html[data-theme="dark"] { --bg:#14130f; --surface:#1a1915; --ink:#ece7dc; --muted:#9c958a; --line:#2d2b24; --accent:#e8a15c; --accent-soft:#2a2016; --code-bg:#211f19; --sidebar:#171610; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font: 16px/1.65 ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+code, pre { font-family: ui-monospace, "SFMono-Regular", "Cascadia Code", Consolas, monospace; font-size: 13.5px; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+.topbar {
+  position: sticky; top: 0; z-index: 20;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 10px 22px; background: color-mix(in srgb, var(--bg) 88%, transparent);
+  border-bottom: 1px solid var(--line); backdrop-filter: blur(10px);
+}
+.brand { display: flex; align-items: baseline; gap: 8px; }
+.mark { color: var(--accent); }
+.name { font-weight: 700; letter-spacing: .02em; }
+.ver { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .12em; }
+.tools { display: flex; gap: 8px; }
+#filter {
+  width: 260px; max-width: 40vw; padding: 7px 11px; border-radius: 8px;
+  border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-size: 14px;
+}
+#filter:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+#theme {
+  width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--line);
+  background: var(--surface); color: var(--ink); cursor: pointer; font-size: 15px;
+}
+
+.shell { display: grid; grid-template-columns: 268px minmax(0, 1fr); max-width: 1180px; margin: 0 auto; }
+#sidebar {
+  position: sticky; top: 55px; align-self: start; max-height: calc(100vh - 55px); overflow-y: auto;
+  padding: 22px 14px 30px 22px; border-right: 1px solid var(--line);
+}
+.nav-home { display: block; font-weight: 700; margin-bottom: 10px; color: var(--ink); }
+.nav-group { margin: 0 0 12px; }
+.nav-doc { display: block; font-weight: 600; color: var(--ink); padding: 3px 0; }
+.nav-sub { display: block; color: var(--muted); font-size: 13px; padding: 1px 0 1px 12px; border-left: 1px solid transparent; }
+.nav-sub:hover { color: var(--accent); border-left-color: var(--accent); text-decoration: none; }
+.nav-foot { color: var(--muted); font-size: 11px; margin-top: 22px; }
+.nav-group.hidden { display: none; }
+
+main { padding: 30px 40px 80px; min-width: 0; }
+.hero { padding: 18px 0 6px; border-bottom: 1px solid var(--line); margin-bottom: 26px; }
+.eyebrow { margin: 0 0 6px; color: var(--accent); font-size: 12px; letter-spacing: .16em; text-transform: uppercase; font-weight: 700; }
+.hero h1 { margin: 0; font-size: 34px; line-height: 1.2; letter-spacing: -.02em; }
+.lede { color: var(--muted); font-size: 16.5px; max-width: 62ch; margin: 12px 0 16px; }
+.quick { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+.quick a {
+  padding: 6px 11px; border: 1px solid var(--line); border-radius: 999px;
+  background: var(--surface); font-size: 13.5px; color: var(--ink);
+}
+.quick a:hover { border-color: var(--accent); color: var(--accent); text-decoration: none; }
+
+.doc { padding-bottom: 10px; }
+.doc + .doc { border-top: 1px solid var(--line); margin-top: 34px; }
+.doc-title {
+  font-size: 13px; text-transform: uppercase; letter-spacing: .14em; color: var(--muted);
+  margin: 26px 0 6px; font-weight: 700;
+}
+h1 { font-size: 28px; line-height: 1.25; margin: 10px 0 14px; letter-spacing: -.01em; }
+h2 { font-size: 21px; margin: 30px 0 10px; letter-spacing: -.01em; }
+h3 { font-size: 17px; margin: 22px 0 8px; }
+h4 { font-size: 15px; margin: 18px 0 6px; }
+h2 .anchor, h3 .anchor, h4 .anchor { opacity: 0; margin-left: 8px; font-weight: 400; color: var(--muted); }
+h2:hover .anchor, h3:hover .anchor, h4:hover .anchor { opacity: 1; }
+p { margin: 10px 0; }
+p, li, td, th, h1, h2, h3 { overflow-wrap: anywhere; }
+code { overflow-wrap: anywhere; }
+.code-block code { overflow-wrap: normal; }
+ul, ol { padding-left: 22px; margin: 10px 0; }
+li { margin: 3px 0; }
+li > ul { margin: 3px 0; }
+blockquote { margin: 12px 0; padding: 8px 14px; border-left: 3px solid var(--accent); background: var(--accent-soft); border-radius: 0 6px 6px 0; color: var(--ink); }
+blockquote p { margin: 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 22px 0; }
+
+code { background: var(--code-bg); padding: 1.5px 5px; border-radius: 4px; }
+.code-block { position: relative; margin: 14px 0; }
+.code-block pre {
+  background: var(--code-bg); border: 1px solid var(--line); border-radius: 10px;
+  padding: 14px 16px; overflow-x: auto; line-height: 1.55; margin: 0;
+}
+.code-block code { background: none; padding: 0; }
+.code-block::after {
+  content: attr(data-lang); position: absolute; top: 8px; right: 12px;
+  color: var(--muted); font: 11px/1 ui-monospace, monospace; text-transform: uppercase; letter-spacing: .08em;
+}
+.copy {
+  position: absolute; top: 6px; right: 8px; border: 1px solid var(--line); background: var(--surface);
+  color: var(--muted); border-radius: 6px; font-size: 11px; padding: 3px 7px; cursor: pointer; opacity: 0;
+  transition: opacity .15s;
+}
+.code-block:hover .copy { opacity: 1; }
+.copy.done { color: var(--accent); }
+
+.table-wrap { overflow-x: auto; margin: 14px 0; border: 1px solid var(--line); border-radius: 10px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; background: var(--surface); }
+th, td { padding: 8px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { background: var(--sidebar); font-weight: 600; white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+
+.foot { margin-top: 50px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12.5px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+
+@media (max-width: 560px) {
+  .topbar { padding: 8px 12px; gap: 8px; }
+  .ver { display: none; }
+  #filter { width: 108px; }
+  .lang { padding: 0 8px; }
+  .brand { gap: 5px; }
+}
+@media (max-width: 860px) {
+  .shell { grid-template-columns: 1fr; }
+  #sidebar { position: static; max-height: none; border-right: 0; border-bottom: 1px solid var(--line); padding: 16px 20px; }
+  .nav-sub { display: none; }
+  main { padding: 22px 20px 60px; }
+  .hero h1 { font-size: 27px; }
+  #filter { width: 150px; }
+}
+
+.lang {
+  display: inline-flex; align-items: center; padding: 0 12px; height: 34px;
+  border: 1px solid var(--line); border-radius: 8px; background: var(--surface);
+  color: var(--ink); font-size: 13px;
+}
+.lang:hover { border-color: var(--accent); color: var(--accent); text-decoration: none; }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="mark">◈</span>
+    <span class="name">assay</span>
+    <span class="ver">docs</span>
+  </div>
+  <div class="tools">
+    <input id="filter" type="search" placeholder="过滤文档…  （按 /）" autocomplete="off" aria-label="Filter documentation" />
+    <a class="lang" href="../index.html">English</a>
+    <button id="theme" type="button" title="Toggle theme" aria-label="Toggle theme">◐</button>
+  </div>
+</header>
+<div class="shell">
+  <nav id="sidebar" aria-label="Documentation">
+    <a class="nav-home" href="#top">文档</a>
+    <div class="nav-group" data-doc="readme">
+  <a class="nav-doc" href="#doc-readme">Assay 文档</a>
+  <a class="nav-sub" href="#readme-站点">站点</a>
+</div>
+<div class="nav-group" data-doc="getting-started">
+  <a class="nav-doc" href="#doc-getting-started">快速开始</a>
+  <a class="nav-sub" href="#getting-started-环境要求">环境要求</a>
+  <a class="nav-sub" href="#getting-started-首次运行">首次运行</a>
+  <a class="nav-sub" href="#getting-started-六种模式">六种模式</a>
+  <a class="nav-sub" href="#getting-started-在别的目录工作">在别的目录工作</a>
+  <a class="nav-sub" href="#getting-started-无头模式">无头模式</a>
+  <a class="nav-sub" href="#getting-started-斜杠命令">斜杠命令</a>
+  <a class="nav-sub" href="#getting-started-环境变量">环境变量</a>
+  <a class="nav-sub" href="#getting-started-一次典型对话">一次典型对话</a>
+  <a class="nav-sub" href="#getting-started-排错">排错</a>
+</div>
+<div class="nav-group" data-doc="providers">
+  <a class="nav-doc" href="#doc-providers">模型提供商</a>
+  <a class="nav-sub" href="#providers-列表">列表</a>
+  <a class="nav-sub" href="#providers-选择模型">选择模型</a>
+  <a class="nav-sub" href="#providers-本地服务器">本地服务器</a>
+  <a class="nav-sub" href="#providers-怪癖-compat">怪癖（compat）</a>
+  <a class="nav-sub" href="#providers-添加提供商">添加提供商</a>
+  <a class="nav-sub" href="#providers-图片">图片</a>
+  <a class="nav-sub" href="#providers-注意">注意</a>
+</div>
+    <p class="nav-foot">由 Markdown 生成</p>
+  </nav>
+  <main id="content">
+    <div id="top" class="hero">
+      <p class="eyebrow">Assay</p>
+      <h1>一个能读懂的编码 agent。</h1>
+      <p class="lede">Pi 的小内核，Claude Code 的手艺：一个循环、十二个工具、六种权限模式，以及一份能用文本编辑器打开的 transcript。</p>
+      <div class="quick">
+        <a href="#doc-getting-started">快速开始</a>
+        <a href="#doc-providers">模型提供商</a>
+      </div>
+    </div>
+    <section class="doc" id="doc-readme" data-doc="readme">
+<h2 class="doc-title">Assay 文档</h2>
+<h1 id="assay-文档">Assay 文档</h1>
+<p>Assay 是一个跑在终端里的编码 agent：内核很小，十二个工具，transcript 可以直接 用文本编辑器打开。这里只放安装和接入模型需要的内容。</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">文档</th><th style="text-align:left">回答什么问题</th></tr></thead><tbody><tr><td style="text-align:left"><a href="#doc-getting-started">快速开始</a></td><td style="text-align:left">安装、首次运行、provider、模式、会话</td></tr><tr><td style="text-align:left"><a href="#doc-providers">模型提供商</a></td><td style="text-align:left">32 个内置提供商、协议适配器、兼容性怪癖</td></tr></tbody></table></div>
+<p>项目 <a href="../../README.zh-CN.md">README</a> 里有设计概览、权限模式、工具和评测套件。 更深的设计笔记不随仓库公开。</p>
+<h2 id="readme-站点">站点<a class="anchor" href="#readme-站点">#</a></h2>
+<p><code>docs/index.html</code>（英文）和 <code>docs/zh/index.html</code>（中文）都是从 Markdown 生成的 <strong>自包含单页</strong>，页面右上角可以切换语言。重新生成：</p>
+<div class="code-block" data-lang="bash"><pre><code>npm run docs</code></pre></div>
+<p>直接用浏览器打开即可；页面不请求网络、不加载外部字体。</p>
+</section>
+<section class="doc" id="doc-getting-started" data-doc="getting-started">
+<h2 class="doc-title">快速开始</h2>
+<h1 id="快速开始">快速开始</h1>
+<h2 id="getting-started-环境要求">环境要求<a class="anchor" href="#getting-started-环境要求">#</a></h2>
+<ul><li><strong>Node 22.18+</strong>：Assay 直接以 TypeScript 运行，靠 Node 擦除类型，没有构建步骤。Node 20–22.17 会回退到 <code>dist/</code>，需要先 <code>npm run build</code>。</li><li>交互界面需要 TTY；<code>--print</code> 不需要。</li><li>Git 可选，没有时环境块会写 <code>Git: not a repository</code>。</li></ul>
+<div class="code-block" data-lang="bash"><pre><code>node -v          # 需要 v22.18.0 或更新
+git clone https://github.com/Dh-atomheart/assay &amp;&amp; cd assay
+npm install      # 没有运行时依赖，只是链接开发类型
+npm run build    # Node 22.18+ 可选，旧版本必需
+npm link         # 把 assay 放进 PATH</code></pre></div>
+<h2 id="getting-started-首次运行">首次运行<a class="anchor" href="#getting-started-首次运行">#</a></h2>
+<div class="code-block" data-lang="bash"><pre><code>assay</code></pre></div>
+<p>首次没有模型，两条路：</p>
+<div class="code-block" data-lang="text"><pre><code>/provider          # 选提供商、选模型、粘贴 key
+/model             # 之后切换模型</code></pre></div>
+<p>密钥存在 <code>~/.assay/credentials.json</code>（仅当前用户可读），不写进设置文件。其余配置在 <code>~/.assay/settings.json</code>，项目可在 <code>&lt;cwd&gt;/.assay/settings.json</code> 覆盖。</p>
+<p>最小配置：</p>
+<div class="code-block" data-lang="json"><pre><code>{
+  &quot;model&quot;: &quot;opencode-go:deepseek-v4.1-flash&quot;,
+  &quot;permissions&quot;: { &quot;mode&quot;: &quot;default&quot; },
+  &quot;ui&quot;: { &quot;theme&quot;: &quot;auto&quot;, &quot;showCost&quot;: true }
+}</code></pre></div>
+<p><code>assay config set &lt;key&gt; &lt;value&gt;</code> 写同一个文件（加 <code>--global</code> 写用户级）。可设置项：<code>model</code>、<code>permissions.mode</code>、<code>permissions.allow</code>、<code>permissions.deny</code>、<code>permissions.ask</code>、<code>ui.theme</code>、<code>ui.showCost</code>、<code>ui.showThinking</code>、<code>ui.color</code>、<code>ui.toolDisplay</code>、<code>context.compactAt</code>。</p>
+<h2 id="getting-started-六种模式">六种模式<a class="anchor" href="#getting-started-六种模式">#</a></h2>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">模式</th><th style="text-align:left">写文件</th><th style="text-align:left">跑命令</th><th style="text-align:left">适用场景</th></tr></thead><tbody><tr><td style="text-align:left"><code>default</code></td><td style="text-align:left">询问</td><td style="text-align:left">询问</td><td style="text-align:left">日常</td></tr><tr><td style="text-align:left"><code>acceptEdits</code></td><td style="text-align:left">允许</td><td style="text-align:left">询问</td><td style="text-align:left">信任编辑、不信任 shell</td></tr><tr><td style="text-align:left"><code>review</code></td><td style="text-align:left">模型审查</td><td style="text-align:left">模型审查</td><td style="text-align:left">每个受控调用都要二次确认，medium 仍会问</td></tr><tr><td style="text-align:left"><code>auto</code></td><td style="text-align:left">允许</td><td style="text-align:left">允许</td><td style="text-align:left">信任 agent，只有超高风险才问</td></tr><tr><td style="text-align:left"><code>plan</code></td><td style="text-align:left">拒绝</td><td style="text-align:left">只读</td><td style="text-align:left">只要方案，不要 diff</td></tr><tr><td style="text-align:left"><code>bypass</code></td><td style="text-align:left">允许</td><td style="text-align:left">允许</td><td style="text-align:left">容器、一次性克隆</td></tr></tbody></table></div>
+<p><code>--yes</code> 在无头模式下等价于 <code>bypass</code>；<code>--mode</code> / <code>ASSAY_MODE</code> 指定启动模式；<code>/mode</code> 可在会话中随时切换。</p>
+<h2 id="getting-started-在别的目录工作">在别的目录工作<a class="anchor" href="#getting-started-在别的目录工作">#</a></h2>
+<div class="code-block" data-lang="bash"><pre><code>assay -C /path/to/project        # 直接在该目录启动
+assay -C ../other --continue     # 恢复该项目的最近会话</code></pre></div>
+<p>目录在启动时校验，不存在会以退出码 2 结束，不会写任何文件。</p>
+<h2 id="getting-started-无头模式">无头模式<a class="anchor" href="#getting-started-无头模式">#</a></h2>
+<div class="code-block" data-lang="bash"><pre><code>assay -p &quot;给 parseArgs 补一个测试&quot;              # 只打印最终回答
+assay -p &quot;...&quot; --json                          # 逐行 JSON 事件
+assay -p &quot;...&quot; --mode bypass --max-turns 8   # 默认 256</code></pre></div>
+<p><code>--json</code> 每行一个事件：<code>agent_start</code>、<code>turn_start</code>、<code>tool_start</code>、<code>tool_end</code>、<code>message_end</code>、<code>agent_end</code>。<code>agent_end</code> 带最终 <code>output</code>、token 用量，以及模型有定价时的成本。</p>
+<h2 id="getting-started-斜杠命令">斜杠命令<a class="anchor" href="#getting-started-斜杠命令">#</a></h2>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">命令</th><th style="text-align:left">作用</th></tr></thead><tbody><tr><td style="text-align:left"><code>/help</code></td><td style="text-align:left">命令与快捷键</td></tr><tr><td style="text-align:left"><code>/plan</code></td><td style="text-align:left">进入只读计划模式</td></tr><tr><td style="text-align:left"><code>/mode [name]</code></td><td style="text-align:left">查看/切换权限模式</td></tr><tr><td style="text-align:left"><code>/provider</code></td><td style="text-align:left">选提供商/模型、保存密钥</td></tr><tr><td style="text-align:left"><code>/model [spec]</code></td><td style="text-align:left">查看/切换模型</td></tr><tr><td style="text-align:left"><code>/compact [说明]</code></td><td style="text-align:left">把历史折叠成摘要</td></tr><tr><td style="text-align:left"><code>/cost</code></td><td style="text-align:left">token、缓存命中率、上下文占用、花费</td></tr><tr><td style="text-align:left"><code>/status</code></td><td style="text-align:left">会话、模型、模式、上下文</td></tr><tr><td style="text-align:left"><code>/memory [文本]</code></td><td style="text-align:left">查看或追加项目记忆</td></tr><tr><td style="text-align:left"><code>/init</code></td><td style="text-align:left">创建 <code>.assay/ASSAY.md</code></td></tr><tr><td style="text-align:left"><code>/skills</code>、<code>/agents</code>、<code>/todos</code></td><td style="text-align:left">查看当前会话资源</td></tr><tr><td style="text-align:left"><code>/sessions</code>、<code>/resume</code></td><td style="text-align:left">列出/重放会话</td></tr><tr><td style="text-align:left">`/queue [drop n</td><td style="text-align:left">clear]`</td><td style="text-align:left">排队消息；删除单条或全部</td></tr><tr><td style="text-align:left"><code>/goal [目标]</code></td><td style="text-align:left">持久目标，自动推进到完成或阻塞</td></tr><tr><td style="text-align:left"><code>/details [mode]</code></td><td style="text-align:left">工具显示：<code>full</code>、<code>summary</code>、<code>turn</code></td></tr><tr><td style="text-align:left"><code>/color</code></td><td style="text-align:left">颜色深度、环境变量与样例</td></tr><tr><td style="text-align:left"><code>/new</code>、<code>/clear</code></td><td style="text-align:left">开新会话</td></tr><tr><td style="text-align:left"><code>/exit</code></td><td style="text-align:left">退出</td></tr></tbody></table></div>
+<p>快捷键：<code>⏎</code> 发送（运行中则排队为 steering），<code>Esc</code> 中断，<code>Ctrl+C</code> 连按两次退出，<code>↑</code>/<code>↓</code> 历史，<code>Tab</code> 补全，<code>Shift+Tab</code> 循环模式。</p>
+<h2 id="getting-started-环境变量">环境变量<a class="anchor" href="#getting-started-环境变量">#</a></h2>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">变量</th><th style="text-align:left">作用</th></tr></thead><tbody><tr><td style="text-align:left"><code>ASSAY_MODEL</code></td><td style="text-align:left">默认模型，如 <code>opencode-go:deepseek-v4.1-flash</code></td></tr><tr><td style="text-align:left"><code>ASSAY_PROVIDER</code></td><td style="text-align:left">模型未写提供商时的默认值</td></tr><tr><td style="text-align:left"><code>ASSAY_MODE</code> / <code>ASSAY_PERMISSION_MODE</code></td><td style="text-align:left">启动模式</td></tr><tr><td style="text-align:left"><code>ASSAY_CWD</code></td><td style="text-align:left">默认工作目录</td></tr><tr><td style="text-align:left"><code>ASSAY_HOME</code></td><td style="text-align:left">配置根目录，默认 <code>~/.assay</code></td></tr><tr><td style="text-align:left"><code>ASSAY_SESSION_DIR</code></td><td style="text-align:left">会话 JSONL 目录</td></tr><tr><td style="text-align:left"><code>ASSAY_BASE_URL</code></td><td style="text-align:left">覆盖提供商 base URL（自建网关）</td></tr><tr><td style="text-align:left"><code>ASSAY_SHELL</code></td><td style="text-align:left">强制 Bash 工具使用的 shell</td></tr><tr><td style="text-align:left"><code>ASSAY_GIT_BASH</code></td><td style="text-align:left">指定 <code>bash.exe</code></td></tr><tr><td style="text-align:left"><code>ASSAY_PROXY=off</code></td><td style="text-align:left"><code>WebFetch</code> 忽略 <code>HTTP(S)_PROXY</code></td></tr><tr><td style="text-align:left"><code>ASSAY_NO_SYNC=1</code></td><td style="text-align:left">关闭同步输出（终端闪烁时用）</td></tr><tr><td style="text-align:left"><code>ASSAY_COLOR_DEPTH</code></td><td style="text-align:left">强制 <code>truecolor</code>、<code>256</code> 或 <code>16</code> 色输出</td></tr><tr><td style="text-align:left"><code>ASSAY_DEBUG=1</code></td><td style="text-align:left">打开 provider/传输层日志</td></tr></tbody></table></div>
+<p><code>HTTP_PROXY</code> / <code>HTTPS_PROXY</code> / <code>NO_PROXY</code> 从环境读取；<code>ASSAY_PROXY=off</code> 让 <code>WebFetch</code> 忽略它们。</p>
+<h2 id="getting-started-一次典型对话">一次典型对话<a class="anchor" href="#getting-started-一次典型对话">#</a></h2>
+<div class="code-block" data-lang="text"><pre><code>▌ 给 export 命令加一个 --dry-run
+⏺ Read(src/cli/export.ts)
+  ⎿ ✔ 214 lines · 6ms
+⏺ Edit(src/cli/export.ts)
+  ⎿ ✔ +18 −2 · 11ms
+⏺ Bash(npm test -- export)
+  ⎿ ✔ 42 passed · 8.2s</code></pre></div>
+<p>运行时底部状态栏持续跳动（<code>Thinking</code>、<code>Running Bash</code>），Enter 把消息排到下一轮，<code>Esc</code> 直接中断。</p>
+<h2 id="getting-started-排错">排错<a class="anchor" href="#getting-started-排错">#</a></h2>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">现象</th><th style="text-align:left">原因</th><th style="text-align:left">处理</th></tr></thead><tbody><tr><td style="text-align:left"><code>Unknown file extension &quot;.ts&quot;</code></td><td style="text-align:left">Node 低于 22.18 却跑了 <code>src/</code></td><td style="text-align:left">升级 Node，或先 <code>npm run build</code></td></tr><tr><td style="text-align:left">Bash 输出是 <code>wsl: …</code> 乱码</td><td style="text-align:left">误用了 WSL 的 bash</td><td style="text-align:left">现在会优先 Git Bash；必要时设 <code>ASSAY_GIT_BASH</code></td></tr><tr><td style="text-align:left"><code>402 Insufficient balance</code></td><td style="text-align:left">提供商余额</td><td style="text-align:left">充值或换提供商</td></tr><tr><td style="text-align:left"><code>cost n/a</code></td><td style="text-align:left">模型没有公开定价</td><td style="text-align:left">正常，见<a href="#doc-providers">提供商</a></td></tr><tr><td style="text-align:left"><code>review</code> 模式还在弹审批</td><td style="text-align:left">模型判了 medium，或最后一条用户消息太短</td><td style="text-align:left">审批框现在会打印审查理由</td></tr><tr><td style="text-align:left">代理后面 <code>fetch failed</code></td><td style="text-align:left">没设代理变量</td><td style="text-align:left">设置 <code>HTTPS_PROXY</code>（见上表）</td></tr></tbody></table></div>
+<p>更多：<a href="#doc-providers">提供商</a>。深度设计笔记随源码保留。</p>
+</section>
+<section class="doc" id="doc-providers" data-doc="providers">
+<h2 class="doc-title">模型提供商</h2>
+<h1 id="模型提供商">模型提供商</h1>
+<p>Assay 把<strong>厂商是什么</strong>和<strong>它的 API 长什么样</strong>分开：</p>
+<ul><li><strong>定义</strong>（<code>src/provider/catalog.ts</code>）是数据：id、label、base URL、环境变量、模型列表、协议怪癖。</li><li><strong>适配器</strong>（四个文件）说线上协议。一个协议一个文件，不是一个厂商一个文件：<code>anthropic-messages</code>、<code>openai-completions</code>、<code>openai-responses</code>、<code>google-generative-ai</code>。</li><li><strong>Registry</strong>（<code>registry.ts</code>）解析 id 和别名，把每个请求路由到会说该模型协议的适配器。</li></ul>
+<p>开箱 <strong>32 个提供商</strong>。加第 33 个通常就是一个 12 行对象。</p>
+<div class="code-block"><pre><code>$ assay providers
+PROVIDER     API                   MODELS  STATUS
+anthropic    anthropic-messages         3  ANTHROPIC_API_KEY
+openai       openai-responses           5  missing OPENAI_API_KEY
+google       google-generative-ai       2  missing GOOGLE_API_KEY / GEMINI_API_KEY
+…
+32 providers · 4 configured</code></pre></div>
+<h2 id="providers-列表">列表<a class="anchor" href="#providers-列表">#</a></h2>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">id</th><th style="text-align:left">厂商</th><th style="text-align:left">协议</th><th style="text-align:left">凭据</th></tr></thead><tbody><tr><td style="text-align:left"><code>anthropic</code></td><td style="text-align:left">Anthropic</td><td style="text-align:left"><code>anthropic-messages</code></td><td style="text-align:left">ANTHROPIC_API_KEY</td></tr><tr><td style="text-align:left"><code>openai</code></td><td style="text-align:left">OpenAI</td><td style="text-align:left"><code>openai-responses</code></td><td style="text-align:left">OPENAI_API_KEY</td></tr><tr><td style="text-align:left"><code>google</code></td><td style="text-align:left">Google</td><td style="text-align:left"><code>google-generative-ai</code></td><td style="text-align:left">GOOGLE_API_KEY / GEMINI_API_KEY</td></tr><tr><td style="text-align:left"><code>xai</code></td><td style="text-align:left">xAI</td><td style="text-align:left"><code>openai-completions</code></td><td style="text-align:left">XAI_API_KEY</td></tr><tr><td style="text-align:left"><code>mistral</code></td><td style="text-align:left">Mistral</td><td style="text-align:left"><code>openai-completions</code></td><td style="text-align:left">MISTRAL_API_KEY</td></tr><tr><td style="text-align:left"><code>deepseek</code></td><td style="text-align:left">DeepSeek</td><td style="text-align:left"><code>openai-completions</code></td><td style="text-align:left">DEEPSEEK_API_KEY</td></tr><tr><td style="text-align:left"><code>moonshot</code></td><td style="text-align:left">Moonshot</td><td style="text-align:left"><code>openai-completions</code></td><td style="text-align:left">MOONSHOT_API_KEY</td></tr><tr><td style="text-align:left"><code>zhipu</code></td><td style="text-align:left">Zhipu</td><td style="text-align:left"><code>openai-completions</code></td><td style="text-align:left">ZHIPU_API_KEY</td></tr><tr><td style="text-align:left"><code>minimax</code></td><td style="text-align:left">MiniMax</td><td style="text-align:left"><code>openai-completions</code></td><td style="text-align:left">MINIMAX_API_KEY</td></tr><tr><td style="text-align:left"><code>dashscope</code></td><td style="text-align:left">阿里 DashScope</td><td style="text-align:left"><code>openai-completions</code></td><td style="text-align:left">DASHSCOPE_API_KEY</td></tr><tr><td style="text-align:left"><code>ark</code></td><td style="text-align:left">火山 Ark</td><td style="text-align:left"><code>openai-completions</code></td><td style="text-align:left">ARK_API_KEY</td></tr><tr><td style="text-align:left"><code>siliconflow</code></td><td style="text-align:left">SiliconFlow</td><td style="text-align:left"><code>openai-completions</code></td><td style="text-align:left">SILICONFLOW_API_KEY</td></tr><tr><td style="text-align:left"><code>stepfun</code></td><td style="text-align:left">StepFun</td><td style="text-align:left"><code>openai-completions</code></td><td style="text-align:left">STEPFUN_API_KEY</td></tr><tr><td style="text-align:left"><code>hunyuan</code></td><td style="text-align:left">腾讯混元</td><td style="text-align:left"><code>openai-completions</code></td><td style="text-align:left">HUNYUAN_API_KEY</td></tr><tr><td style="text-align:left"><code>yi</code></td><td style="text-align:left">01.AI Yi</td><td style="text-align:left"><code>openai-completions</code></td><td style="text-align:left">YI_API_KEY</td></tr><tr><td style="text-align:left"><code>opencode-go</code></td><td style="text-align:left">OpenCode Go</td><td style="text-align:left"><code>openai-completions</code> + <code>anthropic-messages</code></td><td style="text-align:left">OPENCODE_API_KEY</td></tr><tr><td style="text-align:left"><code>openrouter</code></td><td style="text-align:left">OpenRouter</td><td style="text-align:left"><code>openai-completions</code></td><td style="text-align:left">OPENROUTER_API_KEY</td></tr><tr><td style="text-align:left"><code>vercel</code></td><td style="text-align:left">Vercel AI Gateway</td><td style="text-align:left"><code>openai-completions</code></td><td style="text-align:left">AI_GATEWAY_API_KEY</td></tr><tr><td style="text-align:left"><code>cloudflare-gateway</code></td><td style="text-align:left">Cloudflare AI Gateway</td><td style="text-align:left"><code>openai-completions</code></td><td style="text-align:left">CLOUDFLARE_API_TOKEN</td></tr><tr><td style="text-align:left"><code>together</code></td><td style="text-align:left">Together AI</td><td style="text-align:left"><code>openai-completions</code></td><td style="text-align:left">TOGETHER_API_KEY</td></tr><tr><td style="text-align:left"><code>fireworks</code></td><td style="text-align:left">Fireworks AI</td><td style="text-align:left"><code>openai-completions</code></td><td style="text-align:left">FIREWORKS_API_KEY</td></tr><tr><td style="text-align:left"><code>groq</code></td><td style="text-align:left">Groq</td><td style="text-align:left"><code>openai-completions</code></td><td style="text-align:left">GROQ_API_KEY</td></tr><tr><td style="text-align:left"><code>cerebras</code></td><td style="text-align:left">Cerebras</td><td style="text-align:left"><code>openai-completions</code></td><td style="text-align:left">CEREBRAS_API_KEY</td></tr><tr><td style="text-align:left"><code>baseten</code></td><td style="text-align:left">Baseten</td><td style="text-align:left"><code>openai-completions</code></td><td style="text-align:left">BASETEN_API_KEY</td></tr><tr><td style="text-align:left"><code>nvidia</code></td><td style="text-align:left">NVIDIA NIM</td><td style="text-align:left"><code>openai-completions</code></td><td style="text-align:left">NVIDIA_API_KEY</td></tr><tr><td style="text-align:left"><code>huggingface</code></td><td style="text-align:left">Hugging Face Router</td><td style="text-align:left"><code>openai-completions</code></td><td style="text-align:left">HF_TOKEN</td></tr><tr><td style="text-align:left"><code>novita</code></td><td style="text-align:left">Novita AI</td><td style="text-align:left"><code>openai-completions</code></td><td style="text-align:left">NOVITA_API_KEY</td></tr><tr><td style="text-align:left"><code>github-models</code></td><td style="text-align:left">GitHub Models</td><td style="text-align:left"><code>openai-completions</code></td><td style="text-align:left">GITHUB_TOKEN</td></tr><tr><td style="text-align:left"><code>ollama</code></td><td style="text-align:left">Ollama</td><td style="text-align:left"><code>openai-completions</code></td><td style="text-align:left">—（本地）</td></tr><tr><td style="text-align:left"><code>lmstudio</code></td><td style="text-align:left">LM Studio</td><td style="text-align:left"><code>openai-completions</code></td><td style="text-align:left">—（本地）</td></tr><tr><td style="text-align:left"><code>vllm</code></td><td style="text-align:left">vLLM</td><td style="text-align:left"><code>openai-completions</code></td><td style="text-align:left">—（本地）</td></tr><tr><td style="text-align:left"><code>llama-cpp</code></td><td style="text-align:left">llama.cpp</td><td style="text-align:left"><code>openai-completions</code></td><td style="text-align:left">—（本地）</td></tr></tbody></table></div>
+<p><code>opencode-go</code> 是验证这套数据模型的例外：一个订阅里，Claude 和 MiniMax 走 <code>/zen/go</code> 配 <code>x-api-key</code>，其余走 <code>/zen/go/v1</code> 配 bearer token。这被表达为同一个 catalog 对象里的 per-model <code>api</code>、<code>baseUrl</code>、<code>auth</code> 覆盖，外加一个每次请求都带会话 id 的 <code>sessionHeader</code>。</p>
+<p>网关（<code>openrouter</code>、<code>vercel</code>、<code>cloudflare-gateway</code>、<code>huggingface</code>、<code>vllm</code>、<code>llama-cpp</code>）是 <strong>passthrough</strong>：它们服务的任何模型 id 都能用，即使 catalog 里没有列。</p>
+<h2 id="providers-选择模型">选择模型<a class="anchor" href="#providers-选择模型">#</a></h2>
+<div class="code-block" data-lang="bash"><pre><code>assay models                    # 全部，按提供商分组
+assay models deepseek           # 单个提供商
+assay --model deepseek:deepseek-chat
+ASSAY_MODEL=anthropic:claude-sonnet-4-5 assay</code></pre></div>
+<p>短写也认：</p>
+<ul><li>提供商别名：<code>claude:</code> → <code>anthropic:</code>，<code>gpt:</code> → <code>openai:</code>，<code>gemini:</code> → <code>google:</code>，<code>kimi:</code> → <code>moonshot:</code>，<code>glm:</code> → <code>zhipu:</code>，<code>qwen:</code> → <code>dashscope:</code>，<code>grok:</code> → <code>xai:</code></li><li>模型昵称：<code>sonnet</code>、<code>opus</code>、<code>haiku</code>、<code>gpt4o</code>、<code>deepseek</code>、<code>gemini</code></li></ul>
+<p>没有配置模型时，assay 选第一个真正有凭据的提供商，兜底 Anthropic。</p>
+<h2 id="providers-本地服务器">本地服务器<a class="anchor" href="#providers-本地服务器">#</a></h2>
+<div class="code-block" data-lang="bash"><pre><code>ollama pull qwen2.5-coder:7b
+assay --model ollama:qwen2.5-coder:7b      # 两个冒号：provider:model
+OLLAMA_HOST=http://192.168.1.9:11434 assay --model ollama:llama3.1</code></pre></div>
+<p><code>lmstudio</code>、<code>vllm</code>、<code>llama-cpp</code> 同理，对应 <code>LMSTUDIO_BASE_URL</code>、<code>VLLM_BASE_URL</code>、<code>LLAMACPP_BASE_URL</code>。</p>
+<p>任何提供商都可以被全局 <code>ASSAY_BASE_URL</code> 指到代理或网关（两者都存在时，提供商专属变量优先）：</p>
+<div class="code-block" data-lang="bash"><pre><code>ASSAY_BASE_URL=https://llm-proxy.internal/v1 assay --model openai:gpt-5</code></pre></div>
+<h2 id="providers-怪癖-compat">怪癖（<code>compat</code>）<a class="anchor" href="#providers-怪癖-compat">#</a></h2>
+<p>每个 OpenAI 形状的端点都有自己的脾气。Catalog 把它们记成数据，而不是把 <code>if (provider === …)</code> 撒进适配器：</p>
+<div class="code-block" data-lang="ts"><pre><code>compat: { store: false, developerRole: false, maxTokensField: &quot;max_tokens&quot; }</code></pre></div>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">flag</th><th style="text-align:left">作用</th><th style="text-align:left">谁需要</th></tr></thead><tbody><tr><td style="text-align:left"><code>store</code></td><td style="text-align:left">发送 <code>store: false</code></td><td style="text-align:left">OpenAI；多数代理拒绝未知字段</td></tr><tr><td style="text-align:left"><code>developerRole</code></td><td style="text-align:left">用 <code>developer</code> 代替 <code>system</code></td><td style="text-align:left">较新的 OpenAI 推理模型</td></tr><tr><td style="text-align:left"><code>maxTokensField</code></td><td style="text-align:left"><code>max_tokens</code> vs <code>max_completion_tokens</code></td><td style="text-align:left">o 系列要后者</td></tr><tr><td style="text-align:left"><code>streamUsage</code></td><td style="text-align:left">发送 <code>stream_options.include_usage</code></td><td style="text-align:left">OpenAI；部分代理会 400</td></tr><tr><td style="text-align:left"><code>parallelToolCalls</code></td><td style="text-align:left">发送 <code>parallel_tool_calls</code></td><td style="text-align:left">OpenAI；DeepSeek 忽略它</td></tr><tr><td style="text-align:left"><code>reasoningEffort</code></td><td style="text-align:left">发送 <code>reasoning_effort</code></td><td style="text-align:left">OpenAI 推理模型</td></tr><tr><td style="text-align:left"><code>temperature</code></td><td style="text-align:left">发送 <code>temperature</code></td><td style="text-align:left">推理端点拒绝非默认采样</td></tr></tbody></table></div>
+<h2 id="providers-添加提供商">添加提供商<a class="anchor" href="#providers-添加提供商">#</a></h2>
+<p>多数厂商只是 <code>catalog.ts</code> 里的一个对象：</p>
+<div class="code-block" data-lang="ts"><pre><code>{
+  id: &quot;example&quot;,
+  label: &quot;Example AI&quot;,
+  api: &quot;openai-completions&quot;,
+  baseUrl: &quot;https://api.example.com/v1&quot;,
+  auth: &quot;bearer&quot;,
+  env: [&quot;EXAMPLE_API_KEY&quot;],
+  docs: &quot;https://example.com/keys&quot;,
+  models: [
+    { id: &quot;example-large&quot;, contextWindow: 200_000, maxOutput: 32_000, pricing: { input: 1, output: 3 } },
+    // pricing 单位是 USD / 百万 token；cacheRead、cacheWrite 可选。
+    // 没有定价的模型显示 &quot;cost n/a&quot;，而不是 $0.000。
+  ],
+  compat: { store: false },
+}</code></pre></div>
+<p>改动就这些：<code>assay --model example:example-large</code> 立刻可用，<code>assay models example</code> 会列出它，<code>assay providers</code> 显示 key 是否配置。新的<strong>协议</strong>（不是厂商）才需要新适配器文件加 <code>ADAPTERS</code> 里一行。</p>
+<p>per-model <code>api</code> 覆盖是给横跨协议的厂商准备的：OpenAI 的 <code>gpt-5</code> 走 Responses，<code>gpt-4.1</code> 走 Chat Completions，一个定义覆盖两者。</p>
+<h2 id="providers-图片">图片<a class="anchor" href="#providers-图片">#</a></h2>
+<p><code>Read</code> 读到 <code>png</code>、<code>jpg</code>、<code>gif</code>、<code>webp</code> 时返回 image block。</p>
+<ul><li>Anthropic 把图片放在原生 <code>tool_result</code> 块里；</li><li>OpenAI Chat Completions、Responses API、Gemini 的工具输出是纯文本，适配器会在工具结果之后追加一个合成的 user turn（<code>image_url</code>、<code>input_image</code> 或 <code>inline_data</code>）把图片塞进去；</li><li><code>supportsVision</code> 故意保守：Claude、Gemini、GPT-4o/4.1/5、o3/o4、<code>-vl</code>、<code>glm-4*v</code> 放行；未知模型和纯文本模型（DeepSeek、不带 V 的 GLM）得到 <code>[image omitted: …]</code>，而不是 API 400。</li></ul>
+<p>模型本身必须是多模态的。管道支持图片并不能让纯文本模型看见像素；用 <code>/model</code> 切到视觉模型。</p>
+<h2 id="providers-注意">注意<a class="anchor" href="#providers-注意">#</a></h2>
+<ul><li><strong>价格和上下文窗口是近似值。</strong> 给页脚看够用，用来记账不够；厂商改价改窗口从不通知。</li><li><strong>模型 id 会过期。</strong> 网关类提供商接受 catalog 不知道的 <code>provider:model</code>；第一方提供商遇到未知 id 会报错并提示 <code>assay models</code>。</li><li><strong>没有 OAuth 提供商。</strong> GitHub Copilot 和 ChatGPT 订阅登录没有接：它们需要登录流程和 token 刷新。环境变量里的 bearer token 在其他地方都能用。</li></ul>
+</section>
+    <footer class="foot">
+      <span>Assay 0.1 · MIT · DorianYu</span>
+      <span>Markdown 源在 <code>docs/zh/</code> · 用 <code>npm run docs</code> 重建</span>
+    </footer>
+  </main>
+</div>
+<script>
+const filter = document.getElementById("filter");
+const groups = Array.from(document.querySelectorAll(".nav-group"));
+filter.addEventListener("input", () => {
+  const query = filter.value.trim().toLowerCase();
+  for (const group of groups) {
+    const text = group.textContent.toLowerCase();
+    group.classList.toggle("hidden", query.length > 0 && !text.includes(query));
+  }
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "/" && document.activeElement !== filter) {
+    event.preventDefault();
+    filter.focus();
+  }
+});
+
+const theme = document.getElementById("theme");
+const saved = localStorage.getItem("assay-docs-theme");
+if (saved) document.documentElement.dataset.theme = saved;
+theme.addEventListener("click", () => {
+  const dark = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim() === "#14130f";
+  const next = dark ? "light" : "dark";
+  document.documentElement.dataset.theme = next;
+  localStorage.setItem("assay-docs-theme", next);
+});
+
+for (const block of document.querySelectorAll(".code-block")) {
+  const button = document.createElement("button");
+  button.className = "copy";
+  button.textContent = "copy";
+  button.addEventListener("click", async () => {
+    const text = block.querySelector("code").innerText;
+    try {
+      await navigator.clipboard.writeText(text);
+      button.textContent = "copied";
+      button.classList.add("done");
+      setTimeout(() => { button.textContent = "copy"; button.classList.remove("done"); }, 1200);
+    } catch {
+      button.textContent = "failed";
+    }
+  });
+  block.appendChild(button);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Assay — documentation</title>
+<meta name="description" content="Assay: install, providers, and day-to-day use of the terminal coding agent." />
+<style>
+:root {
+  --bg: #fbfaf7;
+  --surface: #ffffff;
+  --ink: #1d1c1a;
+  --muted: #6b6862;
+  --line: #e4e0d8;
+  --accent: #b4530a;
+  --accent-soft: #f6e9dc;
+  --code-bg: #f4f1ea;
+  --sidebar: #f6f3ec;
+  --shadow: 0 1px 2px rgba(30, 25, 15, .06), 0 8px 24px rgba(30, 25, 15, .04);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #14130f;
+    --surface: #1a1915;
+    --ink: #ece7dc;
+    --muted: #9c958a;
+    --line: #2d2b24;
+    --accent: #e8a15c;
+    --accent-soft: #2a2016;
+    --code-bg: #211f19;
+    --sidebar: #171610;
+    --shadow: none;
+  }
+}
+html[data-theme="light"] { --bg:#fbfaf7; --surface:#fff; --ink:#1d1c1a; --muted:#6b6862; --line:#e4e0d8; --accent:#b4530a; --accent-soft:#f6e9dc; --code-bg:#f4f1ea; --sidebar:#f6f3ec; }
+html[data-theme="dark"] { --bg:#14130f; --surface:#1a1915; --ink:#ece7dc; --muted:#9c958a; --line:#2d2b24; --accent:#e8a15c; --accent-soft:#2a2016; --code-bg:#211f19; --sidebar:#171610; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font: 16px/1.65 ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+code, pre { font-family: ui-monospace, "SFMono-Regular", "Cascadia Code", Consolas, monospace; font-size: 13.5px; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+.topbar {
+  position: sticky; top: 0; z-index: 20;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 10px 22px; background: color-mix(in srgb, var(--bg) 88%, transparent);
+  border-bottom: 1px solid var(--line); backdrop-filter: blur(10px);
+}
+.brand { display: flex; align-items: baseline; gap: 8px; }
+.mark { color: var(--accent); }
+.name { font-weight: 700; letter-spacing: .02em; }
+.ver { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .12em; }
+.tools { display: flex; gap: 8px; }
+#filter {
+  width: 260px; max-width: 40vw; padding: 7px 11px; border-radius: 8px;
+  border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-size: 14px;
+}
+#filter:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+#theme {
+  width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--line);
+  background: var(--surface); color: var(--ink); cursor: pointer; font-size: 15px;
+}
+
+.shell { display: grid; grid-template-columns: 268px minmax(0, 1fr); max-width: 1180px; margin: 0 auto; }
+#sidebar {
+  position: sticky; top: 55px; align-self: start; max-height: calc(100vh - 55px); overflow-y: auto;
+  padding: 22px 14px 30px 22px; border-right: 1px solid var(--line);
+}
+.nav-home { display: block; font-weight: 700; margin-bottom: 10px; color: var(--ink); }
+.nav-group { margin: 0 0 12px; }
+.nav-doc { display: block; font-weight: 600; color: var(--ink); padding: 3px 0; }
+.nav-sub { display: block; color: var(--muted); font-size: 13px; padding: 1px 0 1px 12px; border-left: 1px solid transparent; }
+.nav-sub:hover { color: var(--accent); border-left-color: var(--accent); text-decoration: none; }
+.nav-foot { color: var(--muted); font-size: 11px; margin-top: 22px; }
+.nav-group.hidden { display: none; }
+
+main { padding: 30px 40px 80px; min-width: 0; }
+.hero { padding: 18px 0 6px; border-bottom: 1px solid var(--line); margin-bottom: 26px; }
+.eyebrow { margin: 0 0 6px; color: var(--accent); font-size: 12px; letter-spacing: .16em; text-transform: uppercase; font-weight: 700; }
+.hero h1 { margin: 0; font-size: 34px; line-height: 1.2; letter-spacing: -.02em; }
+.lede { color: var(--muted); font-size: 16.5px; max-width: 62ch; margin: 12px 0 16px; }
+.quick { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+.quick a {
+  padding: 6px 11px; border: 1px solid var(--line); border-radius: 999px;
+  background: var(--surface); font-size: 13.5px; color: var(--ink);
+}
+.quick a:hover { border-color: var(--accent); color: var(--accent); text-decoration: none; }
+
+.doc { padding-bottom: 10px; }
+.doc + .doc { border-top: 1px solid var(--line); margin-top: 34px; }
+.doc-title {
+  font-size: 13px; text-transform: uppercase; letter-spacing: .14em; color: var(--muted);
+  margin: 26px 0 6px; font-weight: 700;
+}
+h1 { font-size: 28px; line-height: 1.25; margin: 10px 0 14px; letter-spacing: -.01em; }
+h2 { font-size: 21px; margin: 30px 0 10px; letter-spacing: -.01em; }
+h3 { font-size: 17px; margin: 22px 0 8px; }
+h4 { font-size: 15px; margin: 18px 0 6px; }
+h2 .anchor, h3 .anchor, h4 .anchor { opacity: 0; margin-left: 8px; font-weight: 400; color: var(--muted); }
+h2:hover .anchor, h3:hover .anchor, h4:hover .anchor { opacity: 1; }
+p { margin: 10px 0; }
+p, li, td, th, h1, h2, h3 { overflow-wrap: anywhere; }
+code { overflow-wrap: anywhere; }
+.code-block code { overflow-wrap: normal; }
+ul, ol { padding-left: 22px; margin: 10px 0; }
+li { margin: 3px 0; }
+li > ul { margin: 3px 0; }
+blockquote { margin: 12px 0; padding: 8px 14px; border-left: 3px solid var(--accent); background: var(--accent-soft); border-radius: 0 6px 6px 0; color: var(--ink); }
+blockquote p { margin: 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 22px 0; }
+
+code { background: var(--code-bg); padding: 1.5px 5px; border-radius: 4px; }
+.code-block { position: relative; margin: 14px 0; }
+.code-block pre {
+  background: var(--code-bg); border: 1px solid var(--line); border-radius: 10px;
+  padding: 14px 16px; overflow-x: auto; line-height: 1.55; margin: 0;
+}
+.code-block code { background: none; padding: 0; }
+.code-block::after {
+  content: attr(data-lang); position: absolute; top: 8px; right: 12px;
+  color: var(--muted); font: 11px/1 ui-monospace, monospace; text-transform: uppercase; letter-spacing: .08em;
+}
+.copy {
+  position: absolute; top: 6px; right: 8px; border: 1px solid var(--line); background: var(--surface);
+  color: var(--muted); border-radius: 6px; font-size: 11px; padding: 3px 7px; cursor: pointer; opacity: 0;
+  transition: opacity .15s;
+}
+.code-block:hover .copy { opacity: 1; }
+.copy.done { color: var(--accent); }
+
+.table-wrap { overflow-x: auto; margin: 14px 0; border: 1px solid var(--line); border-radius: 10px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; background: var(--surface); }
+th, td { padding: 8px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { background: var(--sidebar); font-weight: 600; white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+
+.foot { margin-top: 50px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12.5px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+
+@media (max-width: 560px) {
+  .topbar { padding: 8px 12px; gap: 8px; }
+  .ver { display: none; }
+  #filter { width: 108px; }
+  .lang { padding: 0 8px; }
+  .brand { gap: 5px; }
+}
+@media (max-width: 860px) {
+  .shell { grid-template-columns: 1fr; }
+  #sidebar { position: static; max-height: none; border-right: 0; border-bottom: 1px solid var(--line); padding: 16px 20px; }
+  .nav-sub { display: none; }
+  main { padding: 22px 20px 60px; }
+  .hero h1 { font-size: 27px; }
+  #filter { width: 150px; }
+}
+
+.lang {
+  display: inline-flex; align-items: center; padding: 0 12px; height: 34px;
+  border: 1px solid var(--line); border-radius: 8px; background: var(--surface);
+  color: var(--ink); font-size: 13px;
+}
+.lang:hover { border-color: var(--accent); color: var(--accent); text-decoration: none; }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="mark">◈</span>
+    <span class="name">assay</span>
+    <span class="ver">docs</span>
+  </div>
+  <div class="tools">
+    <input id="filter" type="search" placeholder="Filter docs…  (press /)" autocomplete="off" aria-label="Filter documentation" />
+    <a class="lang" href="zh/index.html">中文</a>
+    <button id="theme" type="button" title="Toggle theme" aria-label="Toggle theme">◐</button>
+  </div>
+</header>
+<div class="shell">
+  <nav id="sidebar" aria-label="Documentation">
+    <a class="nav-home" href="#top">Documentation</a>
+    <div class="nav-group" data-doc="readme">
+  <a class="nav-doc" href="#doc-readme">Overview</a>
+  <a class="nav-sub" href="#readme-building-the-site">Building the site</a>
+</div>
+<div class="nav-group" data-doc="getting-started">
+  <a class="nav-doc" href="#doc-getting-started">Getting started</a>
+  <a class="nav-sub" href="#getting-started-requirements">Requirements</a>
+  <a class="nav-sub" href="#getting-started-first-run">First run</a>
+  <a class="nav-sub" href="#getting-started-modes">Modes</a>
+  <a class="nav-sub" href="#getting-started-working-in-another-directory">Working in another directory</a>
+  <a class="nav-sub" href="#getting-started-headless-use">Headless use</a>
+  <a class="nav-sub" href="#getting-started-slash-commands">Slash commands</a>
+  <a class="nav-sub" href="#getting-started-environment-variables">Environment variables</a>
+  <a class="nav-sub" href="#getting-started-typical-loop">Typical loop</a>
+  <a class="nav-sub" href="#getting-started-troubleshooting">Troubleshooting</a>
+</div>
+<div class="nav-group" data-doc="providers">
+  <a class="nav-doc" href="#doc-providers">Providers</a>
+  <a class="nav-sub" href="#providers-the-list">The list</a>
+  <a class="nav-sub" href="#providers-choosing-a-model">Choosing a model</a>
+  <a class="nav-sub" href="#providers-local-servers">Local servers</a>
+  <a class="nav-sub" href="#providers-quirks-compat">Quirks (compat)</a>
+  <a class="nav-sub" href="#providers-adding-a-provider">Adding a provider</a>
+  <a class="nav-sub" href="#providers-images">Images</a>
+  <a class="nav-sub" href="#providers-caveats">Caveats</a>
+</div>
+    <p class="nav-foot">Generated from Markdown</p>
+  </nav>
+  <main id="content">
+    <div id="top" class="hero">
+      <p class="eyebrow">Assay</p>
+      <h1>A coding agent you can read.</h1>
+      <p class="lede">Pi's small kernel, Claude Code's craft: one loop, twelve tools, six permission modes, and a transcript you can open in a text editor.</p>
+      <div class="quick">
+        <a href="#doc-getting-started">Get started</a>
+        <a href="#doc-providers">Providers</a>
+      </div>
+    </div>
+    <section class="doc" id="doc-readme" data-doc="readme">
+<h2 class="doc-title">Overview</h2>
+<h1 id="assay-documentation">Assay documentation</h1>
+<p>Assay is a coding agent for the terminal: a small kernel, twelve tools, and a transcript you can open in a text editor. These pages cover what you need to install it and point it at a model.</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Document</th><th style="text-align:left">Answers</th></tr></thead><tbody><tr><td style="text-align:left"><a href="#doc-getting-started">Getting started</a></td><td style="text-align:left">Install, first run, providers, modes, sessions</td></tr><tr><td style="text-align:left"><a href="#doc-providers">Providers</a></td><td style="text-align:left">The 32 built-in providers, protocol adapters, quirks</td></tr></tbody></table></div>
+<p>The project <a href="../README.md">README</a> covers the design overview, permission modes, tools and the evaluation suite. The deeper design notes are not part of the public repository.</p>
+<h2 id="readme-building-the-site">Building the site<a class="anchor" href="#readme-building-the-site">#</a></h2>
+<p><code>docs/index.html</code> and <code>docs/zh/index.html</code> are generated from this Markdown by a small in-tree converter, so the docs have no build dependency:</p>
+<div class="code-block" data-lang="bash"><pre><code>npm run docs        # regenerate docs/index.html and docs/zh/index.html</code></pre></div>
+<p>Open the page directly in a browser. It is self-contained: no network requests, no external fonts, no scripts beyond a sidebar filter and a copy button.</p>
+</section>
+<section class="doc" id="doc-getting-started" data-doc="getting-started">
+<h2 class="doc-title">Getting started</h2>
+<h1 id="getting-started">Getting started</h1>
+<h2 id="getting-started-requirements">Requirements<a class="anchor" href="#getting-started-requirements">#</a></h2>
+<ul><li><strong>Node 22.18+</strong> — Assay ships TypeScript and lets Node strip the types, so</li></ul>
+<p>there is no build step to run it. On Node 20–22.17 the launcher falls back to <code>dist/</code>, which must be built first (<code>npm run build</code>).</p>
+<ul><li>A terminal with a TTY for the interactive UI. <code>--print</code> works without one.</li><li>Git is optional; without it the environment block simply says</li></ul>
+<p><code>Git: not a repository</code>.</p>
+<div class="code-block" data-lang="bash"><pre><code>node -v          # v22.18.0 or newer
+git clone https://github.com/Dh-atomheart/assay &amp;&amp; cd assay
+npm install      # no runtime dependencies; this only links dev types
+npm run build    # optional on Node 22.18+, required on older Node
+npm link         # puts `assay` on PATH</code></pre></div>
+<h2 id="getting-started-first-run">First run<a class="anchor" href="#getting-started-first-run">#</a></h2>
+<div class="code-block" data-lang="bash"><pre><code>assay</code></pre></div>
+<p>The first launch has no model. Two ways to fix that:</p>
+<div class="code-block" data-lang="text"><pre><code>/provider          # pick a provider, a model, and paste the key
+/model             # switch model later</code></pre></div>
+<p>Keys are stored in <code>~/.assay/credentials.json</code> with user-only permissions, not in the settings file. Everything else lives in <code>~/.assay/settings.json</code>, and a project can override it in <code>&lt;cwd&gt;/.assay/settings.json</code>.</p>
+<p>A minimal settings file:</p>
+<div class="code-block" data-lang="json"><pre><code>{
+  &quot;model&quot;: &quot;opencode-go:deepseek-v4.1-flash&quot;,
+  &quot;permissions&quot;: { &quot;mode&quot;: &quot;default&quot; },
+  &quot;ui&quot;: { &quot;theme&quot;: &quot;auto&quot;, &quot;showCost&quot;: true }
+}</code></pre></div>
+<p><code>assay config set &lt;key&gt; &lt;value&gt;</code> writes the same file (<code>--global</code> for the user level). Settable keys: <code>model</code>, <code>permissions.mode</code>, <code>permissions.allow</code>, <code>permissions.deny</code>, <code>permissions.ask</code>, <code>ui.theme</code>, <code>ui.showCost</code>, <code>ui.showThinking</code>, <code>ui.color</code>, <code>ui.toolDisplay</code>, <code>context.compactAt</code>.</p>
+<h2 id="getting-started-modes">Modes<a class="anchor" href="#getting-started-modes">#</a></h2>
+<p>Six permission modes, switchable at runtime with <code>/mode</code> or per run with <code>--mode</code>:</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Mode</th><th style="text-align:left">Writes</th><th style="text-align:left">Commands</th><th style="text-align:left">Notes</th></tr></thead><tbody><tr><td style="text-align:left"><code>default</code></td><td style="text-align:left">ask</td><td style="text-align:left">ask</td><td style="text-align:left">the cautious baseline</td></tr><tr><td style="text-align:left"><code>acceptEdits</code></td><td style="text-align:left">allow</td><td style="text-align:left">ask</td><td style="text-align:left">file edits without prompts</td></tr><tr><td style="text-align:left"><code>review</code></td><td style="text-align:left">model review</td><td style="text-align:left">model review</td><td style="text-align:left">per-call review; medium still asks</td></tr><tr><td style="text-align:left"><code>auto</code></td><td style="text-align:left">allow</td><td style="text-align:left">allow</td><td style="text-align:left">trusts the agent; only high risk asks</td></tr><tr><td style="text-align:left"><code>plan</code></td><td style="text-align:left">denied</td><td style="text-align:left">read-only only</td><td style="text-align:left">produces a plan, never a diff</td></tr><tr><td style="text-align:left"><code>bypass</code></td><td style="text-align:left">allow</td><td style="text-align:left">allow</td><td style="text-align:left">only for throwaway containers</td></tr></tbody></table></div>
+<p><code>--yes</code> is shorthand for <code>bypass</code> in headless runs. <code>ASSAY_MODE</code> (or <code>ASSAY_PERMISSION_MODE</code>) seeds the mode when no flag is given.</p>
+<h2 id="getting-started-working-in-another-directory">Working in another directory<a class="anchor" href="#getting-started-working-in-another-directory">#</a></h2>
+<div class="code-block" data-lang="bash"><pre><code>assay -C /path/to/project        # start there
+assay -C ../other --continue     # resume that project's latest session</code></pre></div>
+<p>The directory is validated at startup; a missing path exits with code 2 before anything is written.</p>
+<h2 id="getting-started-headless-use">Headless use<a class="anchor" href="#getting-started-headless-use">#</a></h2>
+<div class="code-block" data-lang="bash"><pre><code>assay -p &quot;add a test for parseArgs&quot;            # prints the final answer
+assay -p &quot;...&quot; --json                          # newline-delimited events
+assay -p &quot;...&quot; --mode bypass --max-turns 8   # default: 256</code></pre></div>
+<p><code>--json</code> emits one JSON object per line: <code>agent_start</code>, <code>turn_start</code>, <code>tool_start</code>, <code>tool_end</code>, <code>message_end</code>, <code>agent_end</code>. <code>agent_end</code> carries the final <code>output</code> string, token usage, and cost when the model is priced.</p>
+<h2 id="getting-started-slash-commands">Slash commands<a class="anchor" href="#getting-started-slash-commands">#</a></h2>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Command</th><th style="text-align:left">Effect</th></tr></thead><tbody><tr><td style="text-align:left"><code>/help</code></td><td style="text-align:left">commands and keys</td></tr><tr><td style="text-align:left"><code>/plan</code></td><td style="text-align:left">enter read-only plan mode</td></tr><tr><td style="text-align:left"><code>/mode [name]</code></td><td style="text-align:left">show or switch the permission mode</td></tr><tr><td style="text-align:left"><code>/provider</code></td><td style="text-align:left">pick provider/model, store a key</td></tr><tr><td style="text-align:left"><code>/model [spec]</code></td><td style="text-align:left">show or switch model</td></tr><tr><td style="text-align:left"><code>/compact [note]</code></td><td style="text-align:left">fold the transcript into a summary</td></tr><tr><td style="text-align:left"><code>/cost</code></td><td style="text-align:left">tokens, cache hit rate, context usage, spend</td></tr><tr><td style="text-align:left"><code>/status</code></td><td style="text-align:left">session, model, mode, context</td></tr><tr><td style="text-align:left"><code>/memory [text]</code></td><td style="text-align:left">show or append project memory</td></tr><tr><td style="text-align:left"><code>/init</code></td><td style="text-align:left">create <code>.assay/ASSAY.md</code></td></tr><tr><td style="text-align:left"><code>/skills</code>, <code>/agents</code>, <code>/todos</code></td><td style="text-align:left">inspect the session</td></tr><tr><td style="text-align:left"><code>/sessions</code>, <code>/resume</code></td><td style="text-align:left">list or replay a session</td></tr><tr><td style="text-align:left">`/queue [drop n</td><td style="text-align:left">clear]`</td><td style="text-align:left">queued messages; remove one or all</td></tr><tr><td style="text-align:left"><code>/goal [objective]</code></td><td style="text-align:left">persistent objective; rounds continue until complete/blocked</td></tr><tr><td style="text-align:left"><code>/details [mode]</code></td><td style="text-align:left">tool verbosity: <code>full</code>, <code>summary</code>, <code>turn</code></td></tr><tr><td style="text-align:left"><code>/color</code></td><td style="text-align:left">resolved colour depth, environment, sample</td></tr><tr><td style="text-align:left"><code>/new</code>, <code>/clear</code></td><td style="text-align:left">start a fresh session</td></tr><tr><td style="text-align:left"><code>/exit</code></td><td style="text-align:left">leave</td></tr></tbody></table></div>
+<p>Keys: <code>⏎</code> send (queues as steering while a run is active), <code>Esc</code> interrupt, <code>Ctrl+C</code> twice to exit, <code>↑</code>/<code>↓</code> history, <code>Tab</code> completion, <code>Shift+Tab</code> mode cycle.</p>
+<h2 id="getting-started-environment-variables">Environment variables<a class="anchor" href="#getting-started-environment-variables">#</a></h2>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Variable</th><th style="text-align:left">Purpose</th></tr></thead><tbody><tr><td style="text-align:left"><code>ASSAY_MODEL</code></td><td style="text-align:left">default model, e.g. <code>opencode-go:deepseek-v4.1-flash</code></td></tr><tr><td style="text-align:left"><code>ASSAY_PROVIDER</code></td><td style="text-align:left">default provider when the model omits one</td></tr><tr><td style="text-align:left"><code>ASSAY_MODE</code> / <code>ASSAY_PERMISSION_MODE</code></td><td style="text-align:left">seed the permission mode</td></tr><tr><td style="text-align:left"><code>ASSAY_CWD</code></td><td style="text-align:left">fallback working directory</td></tr><tr><td style="text-align:left"><code>ASSAY_HOME</code></td><td style="text-align:left">config root, default <code>~/.assay</code></td></tr><tr><td style="text-align:left"><code>ASSAY_SESSION_DIR</code></td><td style="text-align:left">where session JSONL lives</td></tr><tr><td style="text-align:left"><code>ASSAY_BASE_URL</code></td><td style="text-align:left">override the provider base URL (self-hosted gateways)</td></tr><tr><td style="text-align:left"><code>ASSAY_SHELL</code></td><td style="text-align:left">force a shell for the Bash tool</td></tr><tr><td style="text-align:left"><code>ASSAY_GIT_BASH</code></td><td style="text-align:left">point at a specific <code>bash.exe</code></td></tr><tr><td style="text-align:left"><code>ASSAY_PROXY=off</code></td><td style="text-align:left">ignore <code>HTTP(S)_PROXY</code> for <code>WebFetch</code></td></tr><tr><td style="text-align:left"><code>ASSAY_NO_SYNC=1</code></td><td style="text-align:left">disable synchronized output in terminals that flicker</td></tr><tr><td style="text-align:left"><code>ASSAY_COLOR_DEPTH</code></td><td style="text-align:left">force <code>truecolor</code>, <code>256</code> or <code>16</code> colour output</td></tr><tr><td style="text-align:left"><code>ASSAY_DEBUG=1</code></td><td style="text-align:left">verbose provider/transport logging</td></tr></tbody></table></div>
+<p><code>HTTP_PROXY</code> / <code>HTTPS_PROXY</code> / <code>NO_PROXY</code> are read from the environment; <code>ASSAY_PROXY=off</code> ignores them for <code>WebFetch</code>.</p>
+<h2 id="getting-started-typical-loop">Typical loop<a class="anchor" href="#getting-started-typical-loop">#</a></h2>
+<div class="code-block" data-lang="text"><pre><code>▌ add a --dry-run flag to the export command
+⏺ Read(src/cli/export.ts)
+  ⎿ ✔ 214 lines · 6ms
+⏺ Edit(src/cli/export.ts)
+  ⎿ ✔ +18 −2 · 11ms
+⏺ Bash(npm test -- export)
+  ⎿ ✔ 42 passed · 8.2s</code></pre></div>
+<p>While a run is active the bottom line keeps ticking (<code>Thinking</code>, <code>Running Bash</code>), Enter queues a steering message for the next turn, <code>Esc</code> interrupts.</p>
+<h2 id="getting-started-troubleshooting">Troubleshooting<a class="anchor" href="#getting-started-troubleshooting">#</a></h2>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Symptom</th><th style="text-align:left">Cause</th><th style="text-align:left">Fix</th></tr></thead><tbody><tr><td style="text-align:left"><code>Unknown file extension &quot;.ts&quot;</code></td><td style="text-align:left">Node older than 22.18 running <code>src/</code></td><td style="text-align:left">upgrade Node, or <code>npm run build</code></td></tr><tr><td style="text-align:left">Bash output looks like <code>wsl: …</code> garbage</td><td style="text-align:left">WSL's bash was picked up</td><td style="text-align:left">Assay now prefers Git Bash; set <code>ASSAY_GIT_BASH</code> if needed</td></tr><tr><td style="text-align:left"><code>402 Insufficient balance</code></td><td style="text-align:left">provider wallet, not a bug</td><td style="text-align:left">top up or switch provider</td></tr><tr><td style="text-align:left"><code>cost n/a</code></td><td style="text-align:left">the model has no published price</td><td style="text-align:left">expected; see <a href="#doc-providers">providers</a></td></tr><tr><td style="text-align:left">Approvals keep appearing in <code>review</code></td><td style="text-align:left">reviewer judged medium risk, or the last user message was too terse</td><td style="text-align:left">the prompt now prints the reviewer's reason</td></tr><tr><td style="text-align:left"><code>fetch failed</code> behind a proxy</td><td style="text-align:left">no proxy variables set</td><td style="text-align:left">set <code>HTTPS_PROXY</code> (see the table above)</td></tr></tbody></table></div>
+<p>More: <a href="#doc-providers">providers</a>. The deeper design notes are not part of the public repository.</p>
+</section>
+<section class="doc" id="doc-providers" data-doc="providers">
+<h2 class="doc-title">Providers</h2>
+<h1 id="providers">Providers</h1>
+<p>Assay separates <strong>what a vendor is</strong> from <strong>how its API is shaped</strong>:</p>
+<ul><li><strong>Definitions</strong> (<code>src/provider/catalog.ts</code>) are data: id, label, base URL, environment</li></ul>
+<p>variable, model list, and any protocol quirks.</p>
+<ul><li><strong>Adapters</strong> (four files) speak the wire formats. There is one per protocol, not one per</li></ul>
+<p>vendor: <code>anthropic-messages</code>, <code>openai-completions</code>, <code>openai-responses</code>, <code>google-generative-ai</code>.</p>
+<ul><li><strong>Registry</strong> (<code>registry.ts</code>) resolves ids and aliases and routes each request to the</li></ul>
+<p>adapter that speaks that model's protocol.</p>
+<p>32 providers ship out of the box. Adding the 33rd is usually a 12-line object.</p>
+<div class="code-block"><pre><code>$ assay providers
+PROVIDER     API                   MODELS  STATUS
+anthropic    anthropic-messages         3  ANTHROPIC_API_KEY
+openai       openai-responses           5  missing OPENAI_API_KEY
+google       google-generative-ai       2  missing GOOGLE_API_KEY / GEMINI_API_KEY
+…
+32 providers · 4 configured</code></pre></div>
+<h2 id="providers-the-list">The list<a class="anchor" href="#providers-the-list">#</a></h2>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">id</th><th style="text-align:left">vendor</th><th style="text-align:left">protocol</th><th style="text-align:left">credential</th></tr></thead><tbody><tr><td style="text-align:left"><code>anthropic</code></td><td style="text-align:left">Anthropic</td><td style="text-align:left"><code>anthropic-messages</code></td><td style="text-align:left">ANTHROPIC_API_KEY</td></tr><tr><td style="text-align:left"><code>openai</code></td><td style="text-align:left">OpenAI</td><td style="text-align:left"><code>openai-responses</code></td><td style="text-align:left">OPENAI_API_KEY</td></tr><tr><td style="text-align:left"><code>google</code></td><td style="text-align:left">Google</td><td style="text-align:left"><code>google-generative-ai</code></td><td style="text-align:left">GOOGLE_API_KEY / GEMINI_API_KEY</td></tr><tr><td style="text-align:left"><code>xai</code></td><td style="text-align:left">xAI</td><td style="text-align:left"><code>openai-completions</code></td><td style="text-align:left">XAI_API_KEY</td></tr><tr><td style="text-align:left"><code>mistral</code></td><td style="text-align:left">Mistral</td><td style="text-align:left"><code>openai-completions</code></td><td style="text-align:left">MISTRAL_API_KEY</td></tr><tr><td style="text-align:left"><code>deepseek</code></td><td style="text-align:left">DeepSeek</td><td style="text-align:left"><code>openai-completions</code></td><td style="text-align:left">DEEPSEEK_API_KEY</td></tr><tr><td style="text-align:left"><code>moonshot</code></td><td style="text-align:left">Moonshot</td><td style="text-align:left"><code>openai-completions</code></td><td style="text-align:left">MOONSHOT_API_KEY</td></tr><tr><td style="text-align:left"><code>zhipu</code></td><td style="text-align:left">Zhipu</td><td style="text-align:left"><code>openai-completions</code></td><td style="text-align:left">ZHIPU_API_KEY</td></tr><tr><td style="text-align:left"><code>minimax</code></td><td style="text-align:left">MiniMax</td><td style="text-align:left"><code>openai-completions</code></td><td style="text-align:left">MINIMAX_API_KEY</td></tr><tr><td style="text-align:left"><code>dashscope</code></td><td style="text-align:left">Alibaba DashScope</td><td style="text-align:left"><code>openai-completions</code></td><td style="text-align:left">DASHSCOPE_API_KEY</td></tr><tr><td style="text-align:left"><code>ark</code></td><td style="text-align:left">Volcengine Ark</td><td style="text-align:left"><code>openai-completions</code></td><td style="text-align:left">ARK_API_KEY</td></tr><tr><td style="text-align:left"><code>siliconflow</code></td><td style="text-align:left">SiliconFlow</td><td style="text-align:left"><code>openai-completions</code></td><td style="text-align:left">SILICONFLOW_API_KEY</td></tr><tr><td style="text-align:left"><code>stepfun</code></td><td style="text-align:left">StepFun</td><td style="text-align:left"><code>openai-completions</code></td><td style="text-align:left">STEPFUN_API_KEY</td></tr><tr><td style="text-align:left"><code>hunyuan</code></td><td style="text-align:left">Tencent Hunyuan</td><td style="text-align:left"><code>openai-completions</code></td><td style="text-align:left">HUNYUAN_API_KEY</td></tr><tr><td style="text-align:left"><code>yi</code></td><td style="text-align:left">01.AI Yi</td><td style="text-align:left"><code>openai-completions</code></td><td style="text-align:left">YI_API_KEY</td></tr><tr><td style="text-align:left"><code>opencode-go</code></td><td style="text-align:left">OpenCode Go</td><td style="text-align:left"><code>openai-completions</code> + <code>anthropic-messages</code></td><td style="text-align:left">OPENCODE_API_KEY</td></tr><tr><td style="text-align:left"><code>openrouter</code></td><td style="text-align:left">OpenRouter</td><td style="text-align:left"><code>openai-completions</code></td><td style="text-align:left">OPENROUTER_API_KEY</td></tr><tr><td style="text-align:left"><code>vercel</code></td><td style="text-align:left">Vercel AI Gateway</td><td style="text-align:left"><code>openai-completions</code></td><td style="text-align:left">AI_GATEWAY_API_KEY</td></tr><tr><td style="text-align:left"><code>cloudflare-gateway</code></td><td style="text-align:left">Cloudflare AI Gateway</td><td style="text-align:left"><code>openai-completions</code></td><td style="text-align:left">CLOUDFLARE_API_TOKEN</td></tr><tr><td style="text-align:left"><code>together</code></td><td style="text-align:left">Together AI</td><td style="text-align:left"><code>openai-completions</code></td><td style="text-align:left">TOGETHER_API_KEY</td></tr><tr><td style="text-align:left"><code>fireworks</code></td><td style="text-align:left">Fireworks AI</td><td style="text-align:left"><code>openai-completions</code></td><td style="text-align:left">FIREWORKS_API_KEY</td></tr><tr><td style="text-align:left"><code>groq</code></td><td style="text-align:left">Groq</td><td style="text-align:left"><code>openai-completions</code></td><td style="text-align:left">GROQ_API_KEY</td></tr><tr><td style="text-align:left"><code>cerebras</code></td><td style="text-align:left">Cerebras</td><td style="text-align:left"><code>openai-completions</code></td><td style="text-align:left">CEREBRAS_API_KEY</td></tr><tr><td style="text-align:left"><code>baseten</code></td><td style="text-align:left">Baseten</td><td style="text-align:left"><code>openai-completions</code></td><td style="text-align:left">BASETEN_API_KEY</td></tr><tr><td style="text-align:left"><code>nvidia</code></td><td style="text-align:left">NVIDIA NIM</td><td style="text-align:left"><code>openai-completions</code></td><td style="text-align:left">NVIDIA_API_KEY</td></tr><tr><td style="text-align:left"><code>huggingface</code></td><td style="text-align:left">Hugging Face Router</td><td style="text-align:left"><code>openai-completions</code></td><td style="text-align:left">HF_TOKEN</td></tr><tr><td style="text-align:left"><code>novita</code></td><td style="text-align:left">Novita AI</td><td style="text-align:left"><code>openai-completions</code></td><td style="text-align:left">NOVITA_API_KEY</td></tr><tr><td style="text-align:left"><code>github-models</code></td><td style="text-align:left">GitHub Models</td><td style="text-align:left"><code>openai-completions</code></td><td style="text-align:left">GITHUB_TOKEN</td></tr><tr><td style="text-align:left"><code>ollama</code></td><td style="text-align:left">Ollama</td><td style="text-align:left"><code>openai-completions</code></td><td style="text-align:left">— (local)</td></tr><tr><td style="text-align:left"><code>lmstudio</code></td><td style="text-align:left">LM Studio</td><td style="text-align:left"><code>openai-completions</code></td><td style="text-align:left">— (local)</td></tr><tr><td style="text-align:left"><code>vllm</code></td><td style="text-align:left">vLLM</td><td style="text-align:left"><code>openai-completions</code></td><td style="text-align:left">— (local)</td></tr><tr><td style="text-align:left"><code>llama-cpp</code></td><td style="text-align:left">llama.cpp</td><td style="text-align:left"><code>openai-completions</code></td><td style="text-align:left">— (local)</td></tr></tbody></table></div>
+<p><code>opencode-go</code> is the exception that proves the data model: one subscription, Claude and MiniMax served on <code>/zen/go</code> with <code>x-api-key</code>, everything else on <code>/zen/go/v1</code> with a bearer token. That is expressed as per-model <code>api</code>, <code>baseUrl</code> and <code>auth</code> overrides in one catalog object, plus a <code>sessionHeader</code> that carries a conversation id on every request.</p>
+<p>Gateways (<code>openrouter</code>, <code>vercel</code>, <code>cloudflare-gateway</code>, <code>huggingface</code>, <code>vllm</code>, <code>llama-cpp</code>) are <strong>passthrough</strong>: any model id they serve works, even one the catalog does not list.</p>
+<h2 id="providers-choosing-a-model">Choosing a model<a class="anchor" href="#providers-choosing-a-model">#</a></h2>
+<div class="code-block" data-lang="bash"><pre><code>assay models                    # everything, grouped by provider
+assay models deepseek           # one provider
+assay --model deepseek:deepseek-chat
+ASSAY_MODEL=anthropic:claude-sonnet-4-5 assay</code></pre></div>
+<p>Short forms work too:</p>
+<ul><li>provider aliases: <code>claude:</code> → <code>anthropic:</code>, <code>gpt:</code> → <code>openai:</code>, <code>gemini:</code> → <code>google:</code>,</li></ul>
+<p><code>kimi:</code> → <code>moonshot:</code>, <code>glm:</code> → <code>zhipu:</code>, <code>qwen:</code> → <code>dashscope:</code>, <code>grok:</code> → <code>xai:</code></p>
+<ul><li>model nicknames: <code>sonnet</code>, <code>opus</code>, <code>haiku</code>, <code>gpt4o</code>, <code>deepseek</code>, <code>gemini</code></li></ul>
+<p>With no model configured, assay picks the first provider that actually has a credential, falling back to Anthropic.</p>
+<h2 id="providers-local-servers">Local servers<a class="anchor" href="#providers-local-servers">#</a></h2>
+<div class="code-block" data-lang="bash"><pre><code>ollama pull qwen2.5-coder:7b
+assay --model ollama:qwen2.5-coder:7b      # yes, two colons: provider:model
+OLLAMA_HOST=http://192.168.1.9:11434 assay --model ollama:llama3.1</code></pre></div>
+<p><code>lmstudio</code>, <code>vllm</code> and <code>llama-cpp</code> behave the same way, with <code>LMSTUDIO_BASE_URL</code>, <code>VLLM_BASE_URL</code> and <code>LLAMACPP_BASE_URL</code>.</p>
+<p>Any provider can be pointed at a proxy or gateway with the global <code>ASSAY_BASE_URL</code> (the provider-specific variable wins when both are set):</p>
+<div class="code-block" data-lang="bash"><pre><code>ASSAY_BASE_URL=https://llm-proxy.internal/v1 assay --model openai:gpt-5</code></pre></div>
+<h2 id="providers-quirks-compat">Quirks (<code>compat</code>)<a class="anchor" href="#providers-quirks-compat">#</a></h2>
+<p>Every OpenAI-shaped endpoint has opinions. The catalog records them instead of scattering <code>if (provider === …)</code> through the adapter:</p>
+<div class="code-block" data-lang="ts"><pre><code>compat: { store: false, developerRole: false, maxTokensField: &quot;max_tokens&quot; }</code></pre></div>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">flag</th><th style="text-align:left">effect</th><th style="text-align:left">who needs it</th></tr></thead><tbody><tr><td style="text-align:left"><code>store</code></td><td style="text-align:left">send <code>store: false</code></td><td style="text-align:left">OpenAI; most proxies reject unknown fields</td></tr><tr><td style="text-align:left"><code>developerRole</code></td><td style="text-align:left">use <code>developer</code> instead of <code>system</code></td><td style="text-align:left">newer OpenAI reasoning models</td></tr><tr><td style="text-align:left"><code>maxTokensField</code></td><td style="text-align:left"><code>max_tokens</code> vs <code>max_completion_tokens</code></td><td style="text-align:left">o-series wants the latter</td></tr><tr><td style="text-align:left"><code>streamUsage</code></td><td style="text-align:left">send <code>stream_options.include_usage</code></td><td style="text-align:left">OpenAI; some proxies 400 on it</td></tr><tr><td style="text-align:left"><code>parallelToolCalls</code></td><td style="text-align:left">send <code>parallel_tool_calls</code></td><td style="text-align:left">OpenAI; DeepSeek ignores it</td></tr><tr><td style="text-align:left"><code>reasoningEffort</code></td><td style="text-align:left">send <code>reasoning_effort</code></td><td style="text-align:left">OpenAI reasoning models</td></tr><tr><td style="text-align:left"><code>temperature</code></td><td style="text-align:left">send <code>temperature</code></td><td style="text-align:left">reasoning endpoints reject non-default sampling</td></tr></tbody></table></div>
+<h2 id="providers-adding-a-provider">Adding a provider<a class="anchor" href="#providers-adding-a-provider">#</a></h2>
+<p>Most vendors are one object in <code>catalog.ts</code>:</p>
+<div class="code-block" data-lang="ts"><pre><code>{
+  id: &quot;example&quot;,
+  label: &quot;Example AI&quot;,
+  api: &quot;openai-completions&quot;,
+  baseUrl: &quot;https://api.example.com/v1&quot;,
+  auth: &quot;bearer&quot;,
+  env: [&quot;EXAMPLE_API_KEY&quot;],
+  docs: &quot;https://example.com/keys&quot;,
+  models: [
+    { id: &quot;example-large&quot;, contextWindow: 200_000, maxOutput: 32_000, pricing: { input: 1, output: 3 } },
+    // pricing is USD per million tokens; cacheRead/cacheWrite are optional.
+    // A model without pricing shows &quot;cost n/a&quot; rather than $0.000.
+  ],
+  compat: { store: false },
+}</code></pre></div>
+<p>That is the whole change: <code>assay --model example:example-large</code> now works, <code>assay models example</code> lists it, <code>assay providers</code> shows whether the key is set. A new <strong>protocol</strong> (not vendor) needs a new adapter file plus one line in the <code>ADAPTERS</code> map.</p>
+<p>A per-model <code>api</code> override exists for vendors that span protocols — OpenAI serves <code>gpt-5</code> on the Responses API and <code>gpt-4.1</code> on Chat Completions, and one definition covers both.</p>
+<h2 id="providers-images">Images<a class="anchor" href="#providers-images">#</a></h2>
+<p><code>Read</code> returns an image block for <code>png</code>, <code>jpg</code>, <code>gif</code>, and <code>webp</code> files.</p>
+<ul><li>Anthropic carries the image inside the native <code>tool_result</code> block.</li><li>OpenAI Chat Completions, the Responses API, and Gemini treat tool output as</li></ul>
+<p>text. Their adapters replay the bytes as a synthetic user turn (<code>image_url</code>, <code>input_image</code>, or <code>inline_data</code>) right after the tool result.</p>
+<ul><li><code>supportsVision</code> is deliberately conservative: Claude, Gemini, GPT-4o/4.1/5,</li></ul>
+<p>o3/o4, <code>-vl</code>, and <code>glm-4*v</code> pass; unknown and text-only models (DeepSeek, GLM without a V suffix) get <code>[image omitted: …]</code> instead of an API error.</p>
+<p>The model itself must be multimodal. A vision-capable pipeline cannot make a text-only model see pixels; switch the session model with <code>/model</code>.</p>
+<h2 id="providers-caveats">Caveats<a class="anchor" href="#providers-caveats">#</a></h2>
+<ul><li><strong>Prices and context windows are approximate.</strong> They are good enough for the footer and</li></ul>
+<p>useless for accounting. Vendors change both without notice.</p>
+<ul><li><strong>Model ids go stale.</strong> Every provider accepts <code>provider:model</code> for an id the catalog</li></ul>
+<p>does not know when it is a gateway; for first-party providers an unknown id is an error with a pointer to <code>assay models</code>.</p>
+<ul><li><strong>No OAuth providers.</strong> GitHub Copilot and ChatGPT-subscription auth are not wired up:</li></ul>
+<p>they need a login flow and token refresh. Bearer tokens from the environment work everywhere else.</p>
+</section>
+    <footer class="foot">
+      <span>Assay 0.1 · MIT · DorianYu</span>
+      <span>Markdown sources in <code>docs/</code> · rebuild with <code>npm run docs</code></span>
+    </footer>
+  </main>
+</div>
+<script>
+const filter = document.getElementById("filter");
+const groups = Array.from(document.querySelectorAll(".nav-group"));
+filter.addEventListener("input", () => {
+  const query = filter.value.trim().toLowerCase();
+  for (const group of groups) {
+    const text = group.textContent.toLowerCase();
+    group.classList.toggle("hidden", query.length > 0 && !text.includes(query));
+  }
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "/" && document.activeElement !== filter) {
+    event.preventDefault();
+    filter.focus();
+  }
+});
+
+const theme = document.getElementById("theme");
+const saved = localStorage.getItem("assay-docs-theme");
+if (saved) document.documentElement.dataset.theme = saved;
+theme.addEventListener("click", () => {
+  const dark = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim() === "#14130f";
+  const next = dark ? "light" : "dark";
+  document.documentElement.dataset.theme = next;
+  localStorage.setItem("assay-docs-theme", next);
+});
+
+for (const block of document.querySelectorAll(".code-block")) {
+  const button = document.createElement("button");
+  button.className = "copy";
+  button.textContent = "copy";
+  button.addEventListener("click", async () => {
+    const text = block.querySelector("code").innerText;
+    try {
+      await navigator.clipboard.writeText(text);
+      button.textContent = "copied";
+      button.classList.add("done");
+      setTimeout(() => { button.textContent = "copy"; button.classList.remove("done"); }, 1200);
+    } catch {
+      button.textContent = "failed";
+    }
+  });
+  block.appendChild(button);
+}
+</script>
+</body>
+</html>

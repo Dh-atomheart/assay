@@ -1,0 +1,66 @@
+{
+  "name": "assay",
+  "version": "0.1.0",
+  "description": "Assay — a lightweight, sharp coding agent. Pi's kernel, Claude Code's craft.",
+  "type": "module",
+  "author": {
+    "name": "DorianYu",
+    "url": "https://github.com/Dh-atomheart"
+  },
+  "license": "MIT",
+  "homepage": "https://github.com/Dh-atomheart/assay",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Dh-atomheart/assay.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Dh-atomheart/assay/issues"
+  },
+  "keywords": [
+    "coding-agent",
+    "llm",
+    "cli",
+    "terminal"
+  ],
+  "bin": {
+    "assay": "./bin/assay.js"
+  },
+  "files": [
+    "bin",
+    "dist",
+    "docs",
+    "evals/README.md",
+    "evals/analyze.mjs",
+    "evals/runner.mjs",
+    "evals/suite.json",
+    "examples",
+    "README.md",
+    "README.zh-CN.md",
+    "AGENTS.md",
+    "CHANGELOG.md",
+    "CONTRIBUTING.md",
+    "SECURITY.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "start": "node bin/assay.js",
+    "dev": "node --watch src/cli.ts",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc -p tsconfig.build.json && node scripts/postbuild.mjs",
+    "test": "node --test \"test/*.test.ts\"",
+    "test:watch": "node --test --watch \"test/*.test.ts\"",
+    "demo": "node examples/demo.ts",
+    "prepare": "npm run build",
+    "eval": "node evals/runner.mjs",
+    "eval:list": "node evals/runner.mjs --list",
+    "eval:analyze": "node evals/analyze.mjs",
+    "docs": "node scripts/build-docs.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.0",
+    "typescript": "^5.9.3"
+  }
+}

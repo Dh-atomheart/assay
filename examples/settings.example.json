@@ -1,0 +1,38 @@
+{
+  "model": "anthropic:claude-sonnet-4-5",
+  "permissions": {
+    "mode": "default",
+    "allow": [
+      "Bash(git status)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(npm test)",
+      "Bash(npm run typecheck)",
+      "Read(./**)"
+    ],
+    "deny": ["Bash(rm:*)", "Bash(git push --force:*)", "Write(./.env)", "Read(./.env)"],
+    "ask": ["Bash(npm install:*)"]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "command": "npx tsc --noEmit --pretty false 2>&1 | head -20",
+        "timeoutMs": 30000
+      }
+    ],
+    "Stop": [
+      {
+        "command": "git diff --quiet || echo '{\"decision\":\"block\",\"reason\":\"Working tree has uncommitted changes. Summarize them before finishing.\"}'"
+      }
+    ]
+  },
+  "context": {
+    "compactAt": 0.8
+  },
+  "ui": {
+    "theme": "auto",
+    "showCost": true,
+    "showThinking": false
+  }
+}

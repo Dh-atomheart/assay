@@ -1,0 +1,41 @@
+name: Feature request
+description: Propose a behaviour, tool or workflow
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Assay deliberately stays small: no runtime dependencies, one loop, and a
+        prompt under ~4k tokens. Proposals that remove a dependency or a concept
+        are as welcome as proposals that add one.
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What are you trying to do, and where does Assay get in the way?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behaviour
+      description: What should happen instead? Include the command or UI you imagine.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Existing flags, hooks, skills or a different tool that could cover this.
+  - type: textarea
+    id: cost
+    attributes:
+      label: Cost
+      description: New dependency, new tool, larger prompt, or another cross-layer interface?
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I searched existing issues and discussions for this request.
+          required: true
