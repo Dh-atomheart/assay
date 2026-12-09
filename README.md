@@ -20,7 +20,7 @@
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue.svg"></a>
   <img alt="Node >= 20" src="https://img.shields.io/badge/node-%E2%89%A520-339933?logo=node.js&logoColor=white">
   <img alt="Runtime dependencies: 0" src="https://img.shields.io/badge/runtime_deps-0-success">
-  <img alt="Tests: 474 passing" src="https://img.shields.io/badge/tests-474_passing-brightgreen">
+  <img alt="Tests: 475 passing" src="https://img.shields.io/badge/tests-475_passing-brightgreen">
 </p>
 
 <p align="center">
@@ -34,7 +34,9 @@
 
 Assay is a coding agent you can read in an afternoon. It keeps pi's small
 kernel and borrows Claude Code's craft — one loop, twelve tools, a session tree
-you can resume, and no runtime dependencies to audit.
+you can resume, and no runtime dependencies to audit. It runs on Linux, macOS
+and Windows (CI covers Linux and Windows), and it is pre-1.0: interfaces can
+still move between minor releases.
 
 | Lever | What it means |
 | --- | --- |
@@ -46,6 +48,19 @@ you can resume, and no runtime dependencies to audit.
 | 🧠 **Context that lasts** | Project memory, on-demand skills, subagents with their own context, and structured compaction instead of truncation. |
 | 🖥️ **A prompt that stays alive** | The input box is pinned to the bottom, status lives in its border, and typing during a run steers instead of waiting. Completion, history and multi-line editing, all dependency-free. |
 | 📦 **Zero runtime dependencies** | Node 22.18+ runs the TypeScript directly; older Node falls back to the compiled `dist/`. |
+
+## Quick start
+
+```bash
+git clone https://github.com/Dh-atomheart/assay && cd assay
+npm install && npm link
+export ANTHROPIC_API_KEY=...
+assay "explain src/core/loop.ts"
+```
+
+No key exported? Start `assay` and run `/provider`; the key is stored in
+`~/.assay/credentials.json` (mode 0600, plain text). `assay --help` lists every
+subcommand and flag.
 
 ## A session, end to end
 
@@ -82,6 +97,8 @@ tests pass. I added one test for the retry path.
 
 - **Node 22.18+** — Assay ships TypeScript and lets Node strip the types, so
   there is no build step. Node 20–22.17 works through the compiled `dist/`.
+- **Linux, macOS or Windows.** On Windows the Bash tool prefers Git Bash and
+  skips the WSL launcher; `ASSAY_GIT_BASH` points at a specific `bash.exe`.
 - A terminal with a TTY for the interactive UI; `-p` works without one.
 - Git is optional. Without it the environment block simply says
   `Git: not a repository`.
@@ -120,6 +137,21 @@ A minimal settings file:
 }
 ```
 
+## Where things live
+
+| Path | Holds |
+| --- | --- |
+| `~/.assay/settings.json` | User settings |
+| `.assay/settings.json` · `.assay/settings.local.json` | Project settings; the `.local` file wins |
+| `~/.assay/credentials.json` | Provider keys, plain text, mode 0600 |
+| `~/.assay/sessions/*.jsonl` | Session trees; override with `ASSAY_SESSION_DIR` |
+| `.assay/ASSAY.md` | Project memory |
+| `.assay/skills/` · `.assay/agents/` | Project skills and subagents |
+| `.assay/tool-output/` | Bash output that exceeded the response cap |
+
+`ASSAY_HOME` moves the user-level directory (`settings.json`, `sessions/`,
+`credentials.json`).
+
 ## Use
 
 ```bash
@@ -137,9 +169,32 @@ assay models [provider]        # models with context window and price
 assay trust                    # allow this project's shared hooks to run
 ```
 
-`--json` emits one object per line: `agent_start`, `turn_start`, `tool_start`,
-`tool_end`, `message_end`, `agent_end`. `agent_end` carries the final output,
-token usage, and cost when the model is priced.
+`--json` emits one object per line: `agent_start`, `turn_start`,
+`message_start`, `message_update`, `message_end`, `tool_start`, `tool_update`,
+`tool_end`, `turn_end`, `agent_end`. `agent_end` carries the final output, token
+usage, and cost when the model is priced.
+
+<details>
+<summary>CLI flags</summary>
+
+| Flag | Effect |
+| --- | --- |
+| `-p, --print` | Print the final answer and exit |
+| `--json` | Stream every agent event as JSONL |
+| `--model <provider:model>` | Override the model for this run |
+| `--mode <mode>` | Permission mode for this run |
+| `-C, --cwd <path>` | Working directory |
+| `--resume [id]` | Resume a session (default: latest for this cwd) |
+| `--continue` | Resume the most recent session |
+| `--max-turns <n>` | Cap agent turns for one run |
+| `-y, --yes` | Auto-approve prompts in print mode |
+| `--debug` | Verbose diagnostics on stderr |
+| `-h, --help` · `-v, --version` | Help and version |
+
+</details>
+
+A model is written `provider:model`; a bare model name uses `ASSAY_PROVIDER`
+or the provider's default.
 
 ## Providers
 
@@ -195,10 +250,37 @@ assay config path          # which files are in play
 assay config               # the whole merged view
 ```
 
+Settable keys: `model`, `permissions.mode`, `permissions.allow`,
+`permissions.deny`, `permissions.ask`, `ui.theme`, `ui.showCost`,
+`ui.showThinking`, `ui.color`, `ui.toolDisplay`, `context.compactAt`,
+`context.maxTokens`.
+
 Inside the TUI, `/provider` does the same without leaving the session: pick a
 vendor, pick a model, and if the provider has no key it asks for one and stores
 it in `~/.assay/credentials.json` (mode 0600). `/provider key <id>` and
 `/provider remove <id>` manage that store directly.
+
+## Environment
+
+| Variable | Purpose |
+| --- | --- |
+| `ASSAY_MODEL` | Default model, `provider:model` |
+| `ASSAY_PROVIDER` | Default provider when the model omits one |
+| `ASSAY_MODE` / `ASSAY_PERMISSION_MODE` | Seed the permission mode |
+| `ASSAY_CWD` | Fallback working directory |
+| `ASSAY_HOME` | User-level config root, default `~/.assay` |
+| `ASSAY_SESSION_DIR` | Session JSONL directory |
+| `ASSAY_BASE_URL` | Override a provider base URL |
+| `ASSAY_SHELL` | Shell used by the Bash tool |
+| `ASSAY_GIT_BASH` | Specific `bash.exe` on Windows |
+| `ASSAY_PROXY=off` | Ignore proxy variables for `WebFetch` |
+| `ASSAY_THEME` | `auto` · `dark` · `light` · `none` |
+| `ASSAY_COLOR_DEPTH` | `truecolor` · `256` · `16` |
+| `ASSAY_NO_SYNC=1` | Disable synchronized output in flickering terminals |
+| `ASSAY_DEBUG=1` | Verbose provider and transport logging |
+
+Provider credentials come from each vendor's own variable
+(`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `DEEPSEEK_API_KEY`, …).
 
 ## Permissions
 
@@ -231,6 +313,10 @@ allows. Rules live in `.assay/settings.json`, first match wins:
 `WebFetch(domain:docs.example.com)` scopes by host. Anything unmatched falls
 through to the mode default. Approving a prompt also records that exact rule
 for the rest of the session, so repeated calls stop asking.
+
+These are guardrails, not a sandbox: `auto` and `bypass` give the model the
+same access your user has. Use `default` or `plan` for unfamiliar repositories,
+and reserve `bypass` for containers and CI.
 
 ## Hooks
 
@@ -327,9 +413,12 @@ files — and which sessions `--continue` / `--resume` see.
 | `/status` | Session, model, mode, context |
 | `/init` · `/memory [text]` | Project memory |
 | `/skills` · `/agents` | What is installed |
+| `/todos` | Current todo list |
 | `/details [mode]` | Tool verbosity: `full` · `summary` · `turn` |
-| `/queue [drop n\|clear]` | Pending messages · priorities `now`/`next`/`later` |
-| `/goal [objective]` | Persistent objective with automatic rounds |
+| `/queue [drop n\|clear]` | Pending steering messages |
+| `/later <text>` | Hold a message until the current task finishes |
+| `/color` | Resolved colour depth and a sample |
+| `/goal [pause\|resume\|done\|clear]` | Persistent objective with automatic rounds |
 | `/new` · `/clear` | Start a fresh session |
 | `/sessions` · `/resume [id]` | Saved work |
 | `/exit` | Leave |
@@ -350,6 +439,18 @@ subtracted from `prompt_tokens` first, so a cached turn is not billed twice.
 - Local providers (Ollama, LM Studio, vLLM, llama.cpp) are priced at zero.
 - OpenCode Go is a subscription: its numbers mirror the Console pay-as-you-go
   list, so they are an equivalent-cost estimate, not a bill.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| `Unknown file extension ".ts"` | Node older than 22.18 running the sources | Upgrade Node, or `npm run build` and use the launcher |
+| `assay: command not found` | The link is missing | Run `npm link` in the checkout |
+| Bash output mentions `wsl:` or fails oddly | The WSL `bash.exe` was picked | Install Git Bash, or set `ASSAY_GIT_BASH` |
+| `402 Insufficient balance` | Provider wallet, not a bug | Top up or switch provider |
+| `cost n/a` | The model has no published price | Expected; pick a priced model |
+| `fetch failed` behind a proxy | No proxy variables set | Export `HTTPS_PROXY` / `NO_PROXY` |
+| Approvals keep appearing in `review` | The reviewer judged the call medium risk | The prompt shows the reviewer's reason; add an allow rule |
 
 ## How it is built
 
@@ -391,7 +492,8 @@ src/
 Install and provider material is also rendered as self-contained pages:
 [docs/index.html](docs/index.html) (English) and
 [docs/zh/index.html](docs/zh/index.html) (中文), rebuilt with `npm run docs`.
-Start with [docs/getting-started.md](docs/getting-started.md) and
+The same pages are hosted at <https://dh-atomheart.github.io/assay/>. Start with
+[docs/getting-started.md](docs/getting-started.md) and
 [docs/providers.md](docs/providers.md). Deeper design notes are not part of the
 public repository.
 
@@ -421,7 +523,9 @@ npm run build         # dist/ via tsc
 
 Tests inject a scripted provider (`src/provider/mock.ts`), so the suite runs
 offline and costs nothing. CI covers Linux and Windows on Node 22.18 and 24,
-plus a Node 20 smoke test of the compiled build.
+plus a Node 20 smoke test of the compiled build. There is no telemetry,
+analytics or phone-home call; the only network traffic is what you ask for —
+provider requests and `WebFetch`.
 
 ## Contributing
 

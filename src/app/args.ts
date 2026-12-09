@@ -206,7 +206,7 @@ OPTIONS
   -p, --print                 print the final response and exit
       --json                  stream every agent event as JSONL
       --model <provider:model>  override the model for this run
-      --mode <mode>           default | acceptEdits | auto | plan | bypass
+      --mode <mode>           default | acceptEdits | review | auto | plan | bypass
   -C, --cwd <path>            working directory (default: current)
       --resume [id]           resume a session (default: latest for this cwd)
       --continue              resume the most recent session
