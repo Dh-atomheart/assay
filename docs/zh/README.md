@@ -8,8 +8,8 @@ Assay 是一个跑在终端里的编码 agent：内核很小，十二个工具�
 | [快速开始](getting-started.md) | 安装、首次运行、provider、模式、会话 |
 | [模型提供商](providers.md) | 32 个内置提供商、协议适配器、兼容性怪癖 |
 
-项目 [README](../../README.zh-CN.md) 里有设计概览、权限模式、工具和评测套件。
-更深的设计笔记不随仓库公开。
+项目 [README](https://github.com/Dh-atomheart/assay/blob/main/README.zh-CN.md)
+里有设计概览、权限模式、工具和评测套件。更深的设计笔记不随仓库公开。
 
 ## 站点
 

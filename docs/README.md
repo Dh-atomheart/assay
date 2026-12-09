@@ -9,9 +9,9 @@ install it and point it at a model.
 | [Getting started](getting-started.md) | Install, first run, providers, modes, sessions |
 | [Providers](providers.md) | The 32 built-in providers, protocol adapters, quirks |
 
-The project [README](../README.md) covers the design overview, permission
-modes, tools and the evaluation suite. The deeper design notes are not part of
-the public repository.
+The project [README](https://github.com/Dh-atomheart/assay#readme) covers the
+design overview, permission modes, tools and the evaluation suite. The deeper
+design notes are not part of the public repository.
 
 ## Building the site
 
