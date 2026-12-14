@@ -2,8 +2,8 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.png">
-  <source media="(prefers-color-scheme: light)" srcset="assets/logo-black.png">
-  <img alt="assay" src="assets/logo-black.png" width="400">
+  <source media="(prefers-color-scheme: light)" srcset="assets/logo-light.png">
+  <img alt="assay" src="assets/logo-light.png" width="400">
 </picture>
 
 A coding agent for the terminal with 12 tools, 6 permission modes, and no runtime dependencies. Sessions are stored as JSONL and can be opened in a text editor.
