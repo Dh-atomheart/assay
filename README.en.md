@@ -1,20 +1,17 @@
 # assay
 
-```
-.##. .### .### .##. #..#
-#..# #... #... #..# #..#
-#### .##. .##. #### .##.
-#..# ...# ...# #..# .#..
-#..# ###. ###. #..# .#..
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.png">
+  <img alt="assay" src="assets/logo-light.png" width="400">
+</picture>
 
-A lightweight, sharp coding agent for the terminal: Pi's small kernel, Claude Code's craft. Twelve tools, six permission modes, zero runtime dependencies, and a transcript you can open in a text editor.
+A coding agent for the terminal with 12 tools, 6 permission modes, and no runtime dependencies. Sessions are stored as JSONL and can be opened in a text editor.
 
 [中文](README.md) · MIT · Node ≥ 20
 
 ## What it is
 
-Assay is a coding agent you can read in an afternoon. One loop streams a response, runs its tools, repeats. A session is a resumable JSONL tree. Permissions, hooks, memory, skills and subagents live at the edges, so the kernel stays small.
+assay is built around a single loop: stream a model response, run its tool calls, repeat. Sessions are JSONL trees with parent ids, so resume, fork and compaction share one data model. Permissions, hooks, memory, skills and subagents attach at the edges; the core loop does not depend on tools or the terminal.
 
 ```
 ▌ add a retry to the upload handler and run the tests
@@ -23,27 +20,32 @@ Assay is a coding agent you can read in an afternoon. One loop streams a respons
 ⏺ Bash(npm test)         ✔ exit 0
 ```
 
+The project is 0.1.0; interfaces may still change.
+
 ## Features
 
-- **One loop**: `src/core/loop.ts` knows messages, tools and events — nothing about files or terminals.
+- **One loop**: `src/core/loop.ts` handles messages, tool calls and events only — not files or terminals.
 - **Sessions are trees**: JSONL entries with parent ids; resume, fork and lossless compaction share one mechanism.
 - **Twelve tools**: Read, Write, Edit, Bash, Grep, Glob, LS, WebFetch, TodoWrite, Task, Skill, Goal.
 - **Six permission modes**: default, acceptEdits, review, auto, plan, bypass.
-- **Edge capabilities**: hooks, project memory, on-demand skills, subagents with their own context.
-- **Zero runtime dependencies**: Node 22.18+ runs the TypeScript sources; older Node uses `dist/`.
+- **Peripheral modules**: hooks, project memory, on-demand skills, and subagents with their own context.
+- **No runtime dependencies**: Node 22.18+ runs the TypeScript sources; Node 20–22.17 uses the compiled `dist/`.
 
 ## Quick start
 
 ```bash
 git clone https://github.com/Dh-atomheart/assay && cd assay
-npm install && npm link
+npm install
+npm link
 export ANTHROPIC_API_KEY=...
 assay "explain src/core/loop.ts"
 ```
 
-No key? Start `assay` and run `/provider`; the key is stored in `~/.assay/credentials.json` (mode 0600, plain text).
+If no key is configured, start `assay` and run `/provider`; the key is stored in `~/.assay/credentials.json` (mode 0600, plain text).
 
-Requires Node 22.18+ (Node 20–22.17 uses `dist/`); Linux, macOS or Windows (Git Bash preferred on Windows).
+Runtime: Node 22.18+ (Node 20–22.17 uses `dist/`); Linux, macOS or Windows. On Windows the Bash tool prefers Git Bash.
+
+![assay terminal](assets/assay-screenshot.png)
 
 ## Common commands
 
@@ -55,7 +57,7 @@ assay --json -p "list todos"   # one JSON event per line
 assay run "..." --mode plan    # read-only investigation
 assay sessions                 # sessions for this directory
 assay --continue               # resume the latest
-assay doctor                   # check node, shell, git, credentials
+assay doctor                   # check Node, shell, Git and credentials
 assay providers                # providers and key status
 assay config                   # merged settings
 ```
@@ -64,7 +66,7 @@ Full flags: `assay --help`.
 
 ## Providers
 
-32 providers, 4 protocol adapters, 81 models. First party: Anthropic, OpenAI, Google, xAI, Mistral, DeepSeek, Moonshot, Zhipu, MiniMax, DashScope, Ark, SiliconFlow. Gateways: OpenRouter, Vercel, Cloudflare, Together, Groq and more. Local: Ollama, LM Studio, vLLM, llama.cpp. Full list and quirks: [docs/providers.md](docs/providers.md).
+It ships with 32 providers and 4 protocol adapters. Providers include Anthropic, OpenAI, Google, xAI, Mistral, DeepSeek, Moonshot, Zhipu, MiniMax, DashScope, Ark and SiliconFlow; gateways include OpenRouter, Vercel, Cloudflare, Together and Groq; local providers include Ollama, LM Studio, vLLM and llama.cpp. Full list and quirks: [docs/providers.md](docs/providers.md).
 
 ```bash
 export DEEPSEEK_API_KEY=...
@@ -75,9 +77,9 @@ assay --model deepseek:deepseek-chat
 
 | Mode | Writes | Commands | Use it when |
 | --- | --- | --- | --- |
-| `default` | ask | ask | Everyday |
+| `default` | ask | ask | Everyday use |
 | `acceptEdits` | allow | ask | You trust edits |
-| `review` | model review | model review | You want a second opinion |
+| `review` | model review | model review | You want per-call review |
 | `auto` | allow | allow | You trust the agent |
 | `plan` | deny | read-only | Investigation only |
 | `bypass` | allow | allow | Containers and CI |
@@ -94,7 +96,7 @@ Rules live in `.assay/settings.json`, first match wins:
 }
 ```
 
-These are guardrails, not a sandbox: `auto` and `bypass` give the model the same access your user has.
+These are guardrails, not a sandbox: `auto` and `bypass` give the model the same access as the current user.
 
 ## Configuration and files
 
@@ -113,7 +115,7 @@ Environment variables, slash commands and troubleshooting: [docs/getting-started
 
 ## Docs and architecture
 
-Docs: [English](https://dh-atomheart.github.io/assay/) · [中文](https://dh-atomheart.github.io/assay/zh/); sources in [docs/getting-started.md](docs/getting-started.md) and [docs/providers.md](docs/providers.md).
+Docs: [中文](https://dh-atomheart.github.io/assay/zh/) · [English](https://dh-atomheart.github.io/assay/); getting-started and provider documentation: [docs/getting-started.md](docs/getting-started.md) and [docs/providers.md](docs/providers.md).
 
 ```
 src/core       loop, messages, prompt, compaction
@@ -127,12 +129,12 @@ src/runtime.ts the only file that knows every layer
 
 ```bash
 npm run typecheck
-npm test          # 475 tests, offline
+npm test          # 475 tests, offline, no network
 npm run build
 npm run eval -- --model opencode-go:glm-5.3
 ```
 
-CI covers Linux and Windows on Node 22.18 and 24, plus a Node 20 smoke test of the compiled build. There is no telemetry, analytics or phone-home call; the only network traffic is provider requests and `WebFetch`.
+CI runs on Linux and Windows with Node 22.18 and 24, plus a Node 20 smoke test of `dist/`. There is no telemetry, analytics or phone-home data; the only network requests come from providers and your `WebFetch` calls.
 
 ## Contributing and security
 
