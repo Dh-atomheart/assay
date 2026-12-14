@@ -1,10 +1,7 @@
 # assay
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.png">
-  <source media="(prefers-color-scheme: light)" srcset="assets/logo-light.png">
-  <img alt="assay" src="assets/logo-light.png" width="400">
-</picture>
+<img src="assets/logo-dark.png#gh-dark-mode-only" alt="assay" width="400">
+<img src="assets/logo-light.png#gh-light-mode-only" alt="assay" width="400">
 
 A coding agent for the terminal with 12 tools, 6 permission modes, and no runtime dependencies. Sessions are stored as JSONL and can be opened in a text editor.
 
