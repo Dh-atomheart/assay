@@ -2,7 +2,8 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.png">
-  <img alt="assay" src="assets/logo-light.png" width="400">
+  <source media="(prefers-color-scheme: light)" srcset="assets/logo-black.png">
+  <img alt="assay" src="assets/logo-black.png" width="400">
 </picture>
 
 assay 是一个在终端里运行的编码 agent，支持 12 个工具和 6 种权限模式，零运行时依赖；会话记录以 JSONL 保存，可以直接用文本编辑器查看。
